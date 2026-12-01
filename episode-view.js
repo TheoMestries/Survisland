@@ -1,6 +1,7 @@
-import { playerIdentity, playerDisplayName, findPlayer, playerTeam, getViewedSwap, eliminationLabel, isJuryMember } from "./roster.js?v=69426dcba7f0d919";
-import { renderGallery } from "./episode-gallery.js?v=69426dcba7f0d919";
-import { playSound } from "./site-audio.js?v=69426dcba7f0d919";
+import { playerIdentity, playerDisplayName, findPlayer, playerTeam, getViewedSwap, eliminationLabel, isJuryMember } from "./roster.js?v=82281e493065f865";
+import { renderGallery } from "./episode-gallery.js?v=82281e493065f865";
+import { playSound } from "./site-audio.js?v=82281e493065f865";
+import { addFinaleScene } from "./finale-scene.js?v=82281e493065f865";
 const renderedEpisodes = new WeakMap();
 export const tiers = [
   { id: "S", label: "Confiance totale", note: "Le cœur de la ruche" },
@@ -10,6 +11,21 @@ export const tiers = [
   { id: "D", label: "Aucune confiance", note: "À distance de la ruche" },
   { id: "U", label: "À classer", note: "Confiance non évaluée" },
 ];
+export const finalVoteTiers = [
+  { id: "S", label: "Mon premier choix" },
+  { id: "A", label: "Je voterais volontiers" },
+  { id: "B", label: "Selon les finalistes" },
+  { id: "C", label: "Vote peu probable" },
+  { id: "D", label: "Pas mon vote" },
+  { id: "U", label: "À classer" },
+];
+
+export function isFinalVote(people) {
+  return people.some((person) => person.eliminated && findPlayer(person.name)?.id === "flopy19");
+}
+
+export const finalVoteTitle = "Pour qui je voterais en finale";
+
 export function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -28,7 +44,7 @@ export function rankedPeople(people) {
 
 function immunityIcon(className) {
   const icon = el("img", className);
-  icon.src = "assets/images/immunity-badge.svg?v=69426dcba7f0d919";
+  icon.src = "assets/images/immunity-badge.svg?v=82281e493065f865";
   icon.alt = "";
   icon.width = 64;
   icon.height = 78;
@@ -36,7 +52,7 @@ function immunityIcon(className) {
   return icon;
 }
 
-function openPlayer(person, rank, total) {
+function openPlayer(person, rank, total, vote) {
   let dialog = document.querySelector("#player-dialog");
   if (!dialog) {
     dialog = el("dialog", "player-dialog");
@@ -73,10 +89,11 @@ function openPlayer(person, rank, total) {
   const identity = el("div", "dialog-identity");
   identity.dataset.rosterIdentity = person.name;
   identity.append(playerIdentity(person.name, undefined, getViewedSwap()));
+  const tierLabel = (vote ? finalVoteTiers : tiers).find((tier) => tier.id === person.tier)?.label || "";
   const state = person.eliminated
     ? `${eliminationLabel(person.name)} · Hors classement`
     : rank
-      ? `Confiance : ${rank} / ${total} · ${tiers.find((t) => t.id === person.tier)?.label || ""}`
+      ? `${vote ? "Préférence de vote" : "Confiance"} : ${rank} / ${total} · ${tierLabel}`
       : "À classer";
   dialog.replaceChildren(
     close,
@@ -94,7 +111,7 @@ function openPlayer(person, rank, total) {
   document.body.classList.add("modal-open");
 }
 
-function portraitButton(person, rank, total) {
+function portraitButton(person, rank, total, vote = false) {
   const name = playerDisplayName(person.name);
   const immune = Boolean(person.immune) && !person.eliminated;
   const button = el("button", "ranked-portrait");
@@ -117,7 +134,7 @@ function portraitButton(person, rank, total) {
   if (immune) frame.append(immunityIcon("immunity-badge"));
   button.append(frame);
   if (rank) button.append(el("span", "rank-number", String(rank)));
-  button.addEventListener("click", () => openPlayer(person, rank, total));
+  button.addEventListener("click", () => openPlayer(person, rank, total, vote));
   return button;
 }
 
@@ -138,7 +155,7 @@ document.addEventListener("roster-progress-change", () => {
   });
 });
 
-export function renderEpisode(container, episode) {
+export function renderEpisode(container, episode, { autoplayFinale = false } = {}) {
   renderedEpisodes.set(container, episode);
   container.dataset.renderedEpisode = "";
   document.querySelector("#player-dialog[open]")?.close();
@@ -175,13 +192,16 @@ export function renderEpisode(container, episode) {
   const board = el("section", "trust-board");
   const ranked = rankedPeople(episode.people);
   const alive = episode.people.filter((person) => !person.eliminated);
-  board.append(el("h3", "subheading", "À qui je confie mon miel"));
+  const vote = isFinalVote(episode.people);
+  const rankingTiers = vote ? finalVoteTiers : tiers;
+  board.append(el("h3", "subheading", vote ? finalVoteTitle : "À qui je confie mon miel"));
+  if (vote) board.append(el("p", "field-help", "Mon ordre de préférence parmi les joueurs encore en jeu."));
   if (alive.some((person) => person.immune)) {
     const legend = el("p", "immunity-legend");
     legend.append(immunityIcon("immunity-legend-icon"), document.createTextNode("Immunité gagnée à cet épisode"));
     board.append(legend);
   }
-  tiers.forEach((tier) => {
+  rankingTiers.forEach((tier) => {
     if (tier.id === "U" && !alive.some((person) => person.tier === "U")) return;
     const row = el("div", `tier-row tier-${tier.id}`);
     const label = el("div", "tier-label");
@@ -191,7 +211,7 @@ export function renderEpisode(container, episode) {
       .filter((person) => person.tier === tier.id)
       .forEach((person) => {
         const rank = ranked.indexOf(person) + 1;
-        people.append(portraitButton(person, rank, alive.length));
+        people.append(portraitButton(person, rank, alive.length, vote));
       });
     if (!people.childElementCount)
       people.append(el("p", "tier-empty", "Personne à ce niveau."));
@@ -200,12 +220,13 @@ export function renderEpisode(container, episode) {
   });
   container.append(board);
   renderDepartures(container, episode);
+  if (alive.length === 3) addFinaleScene(board, episode, alive, autoplayFinale);
 }
 
 function renderDepartures(container, episode) {
   container.querySelectorAll(":scope > .jury-section, :scope > .eliminated-section").forEach((section) => section.remove());
   const alive = episode.people.filter((person) => !person.eliminated);
-  const jury = episode.people.filter(isJuryMember);
+  const jury = episode.people.filter((person) => isJuryMember(person));
   if (jury.length) {
     const section = el("section", "jury-section");
     section.append(el("h3", "subheading", "Jury"));

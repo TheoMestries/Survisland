@@ -36,8 +36,8 @@ export function eliminationLabel(name) {
   return viewedSwap === 3 && juryIds.has(findPlayer(name)?.id) ? "Jury" : "Éliminé";
 }
 
-export function isJuryMember(person) {
-  return viewedSwap === 3 && Boolean(person.eliminated) && juryIds.has(findPlayer(person.name)?.id);
+export function isJuryMember(person, swap = viewedSwap) {
+  return swap === 3 && Boolean(person.eliminated) && juryIds.has(findPlayer(person.name)?.id);
 }
 
 const assignmentsBySwap = [null, swapTeams, secondSwapTeams, mergeTeams].map((composition) =>
@@ -77,140 +77,140 @@ export const players = [
     name: "Kchouky",
     team: "avispa",
     aliases: [],
-    image: "assets/images/players/kchouky.png?v=69426dcba7f0d919",
+    image: "assets/images/players/kchouky.png?v=82281e493065f865",
   },
   {
     id: "xyneas",
     name: "XyneAs",
     team: "conong",
     aliases: [],
-    image: "assets/images/players/xyneas.png?v=69426dcba7f0d919",
+    image: "assets/images/players/xyneas.png?v=82281e493065f865",
   },
   {
     id: "sparya",
     name: "Sparya",
     team: "avispa",
     aliases: [],
-    image: "assets/images/players/sparya.png?v=69426dcba7f0d919",
+    image: "assets/images/players/sparya.png?v=82281e493065f865",
   },
   {
     id: "twizzyx",
     name: "TwiZzyx",
     team: "bumbar",
     aliases: [],
-    image: "assets/images/players/twizzyx.png?v=69426dcba7f0d919",
+    image: "assets/images/players/twizzyx.png?v=82281e493065f865",
   },
   {
     id: "anthorus",
     name: "Anthorus",
     team: "bumbar",
     aliases: [],
-    image: "assets/images/players/anthorus.png?v=69426dcba7f0d919",
+    image: "assets/images/players/anthorus.png?v=82281e493065f865",
   },
   {
     id: "sheep",
     name: "Sheep",
     team: "bumbar",
     aliases: [],
-    image: "assets/images/players/sheep.png?v=69426dcba7f0d919",
+    image: "assets/images/players/sheep.png?v=82281e493065f865",
   },
   {
     id: "aelita",
     name: "Aelita",
     team: "avispa",
     aliases: ["Aelita A"],
-    image: "assets/images/players/aelita.png?v=69426dcba7f0d919",
+    image: "assets/images/players/aelita.png?v=82281e493065f865",
   },
   {
     id: "chifuyu",
     name: "Chifuyu",
     team: "conong",
     aliases: [],
-    image: "assets/images/players/chifuyu.png?v=69426dcba7f0d919",
+    image: "assets/images/players/chifuyu.png?v=82281e493065f865",
   },
   {
     id: "byphantom",
     name: "ByPhantom",
     team: "hornet",
     aliases: [],
-    image: "assets/images/players/byphantom.png?v=69426dcba7f0d919",
+    image: "assets/images/players/byphantom.png?v=82281e493065f865",
   },
   {
     id: "mel",
     name: "Melley",
     team: "conong",
     aliases: ["Mel", "Meley"],
-    image: "assets/images/players/mel.png?v=69426dcba7f0d919",
+    image: "assets/images/players/mel.png?v=82281e493065f865",
   },
   {
     id: "romain",
     name: "RomainLeroux",
     team: "conong",
     aliases: ["Romain"],
-    image: "assets/images/players/romain.png?v=69426dcba7f0d919",
+    image: "assets/images/players/romain.png?v=82281e493065f865",
   },
   {
     id: "flopy19",
     name: "Flopy19",
     team: "bumbar",
     aliases: ["Flopy"],
-    image: "assets/images/players/flopy19.png?v=69426dcba7f0d919",
+    image: "assets/images/players/flopy19.png?v=82281e493065f865",
   },
   {
     id: "paulo",
     name: "Paulo",
     team: "avispa",
     aliases: [],
-    image: "assets/images/players/paulo.png?v=69426dcba7f0d919",
+    image: "assets/images/players/paulo.png?v=82281e493065f865",
   },
   {
     id: "templik",
     name: "Templik",
     team: "hornet",
     aliases: [],
-    image: "assets/images/players/templik.png?v=69426dcba7f0d919",
+    image: "assets/images/players/templik.png?v=82281e493065f865",
   },
   {
     id: "salamix",
     name: "Salamix",
     team: "bumbar",
     aliases: [],
-    image: "assets/images/players/salamix.png?v=69426dcba7f0d919",
+    image: "assets/images/players/salamix.png?v=82281e493065f865",
   },
   {
     id: "fusoya",
     name: "Fusoya",
     team: "hornet",
     aliases: [],
-    image: "assets/images/players/fusoya.png?v=69426dcba7f0d919",
+    image: "assets/images/players/fusoya.png?v=82281e493065f865",
   },
   {
     id: "dvil",
     name: "DVil",
     team: "hornet",
     aliases: [],
-    image: "assets/images/players/dvil.png?v=69426dcba7f0d919",
+    image: "assets/images/players/dvil.png?v=82281e493065f865",
   },
   {
     id: "hurakan",
     name: "Hurakan",
     team: "avispa",
     aliases: [],
-    image: "assets/images/players/hurakan.png?v=69426dcba7f0d919",
+    image: "assets/images/players/hurakan.png?v=82281e493065f865",
   },
   {
     id: "faeten",
     name: "Faeten",
     team: "hornet",
     aliases: [],
-    image: "assets/images/players/faeten.png?v=69426dcba7f0d919",
+    image: "assets/images/players/faeten.png?v=82281e493065f865",
   },
   {
     id: "jenna",
     name: "Jenna",
     team: "conong",
     aliases: [],
-    image: "assets/images/players/jenna.png?v=69426dcba7f0d919",
+    image: "assets/images/players/jenna.png?v=82281e493065f865",
   },
 ];
 
@@ -286,7 +286,7 @@ export function renderRoster(container, episode = null, assignments = null, swap
       .filter(Boolean),
   );
   const episodeJuryIds = new Set(
-    (episode?.people || []).filter(isJuryMember).map((person) => findPlayer(person.name).id),
+    (episode?.people || []).filter((person) => isJuryMember(person)).map((person) => findPlayer(person.name).id),
   );
   const groups = teams.map((team) => ({
     ...team,

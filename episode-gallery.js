@@ -1,4 +1,4 @@
-import { playSound } from "./site-audio.js?v=69426dcba7f0d919";
+import { playSound } from "./site-audio.js?v=82281e493065f865";
 
 export function imageUrl(id) {
   return `api.php?action=image&id=${encodeURIComponent(id)}`;

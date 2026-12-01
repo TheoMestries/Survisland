@@ -1,7 +1,7 @@
-import { tiers, el, renderEpisode, rankedPeople } from "./episode-view.js?v=69426dcba7f0d919";
-import { players, findPlayer, freshRanking, playerIdentity, playerDisplayName, eliminationLabel } from "./roster.js?v=69426dcba7f0d919";
-import { imageUrl } from "./episode-gallery.js?v=69426dcba7f0d919";
-import { playSound } from "./site-audio.js?v=69426dcba7f0d919";
+import { tiers, finalVoteTiers, finalVoteTitle, isFinalVote, el, renderEpisode, rankedPeople } from "./episode-view.js?v=82281e493065f865";
+import { players, findPlayer, freshRanking, playerIdentity, playerDisplayName, eliminationLabel } from "./roster.js?v=82281e493065f865";
+import { imageUrl } from "./episode-gallery.js?v=82281e493065f865";
+import { playSound } from "./site-audio.js?v=82281e493065f865";
 const $ = (selector) => document.querySelector(selector);
 let csrf = "",
   records = [],
@@ -326,7 +326,34 @@ function renderQuestions() {
     parent.append(card);
   });
 }
+function findRankingPlayer(people, id) {
+  return people.find((person) => findPlayer(person.name)?.id === id);
+}
+function setFlopyElimination(people, eliminated) {
+  const flopy = findRankingPlayer(people, "flopy19");
+  if (eliminated && !flopy) {
+    people.push({ name: "Flopy19", tier: "U", reason: "", immune: false, eliminated: true });
+    return true;
+  }
+  if (!flopy || Boolean(flopy.eliminated) === eliminated) return false;
+  if (!eliminated && flopy.tier === "U" && !flopy.reason && !flopy.immune) {
+    people.splice(people.indexOf(flopy), 1);
+  } else {
+    flopy.eliminated = eliminated;
+  }
+  return true;
+}
 function renderPeople() {
+  const people = current.draft.people;
+  const pairedElimination = Boolean(findRankingPlayer(people, "faeten")?.eliminated);
+  if (pairedElimination && setFlopyElimination(people, true)) markDirty();
+  const vote = isFinalVote(people);
+  $("#ranking-heading").textContent = `03 / ${vote ? finalVoteTitle : "Le classement de confiance"}`;
+  const rankingHelp = $("#ranking-help");
+  rankingHelp.hidden = !vote;
+  rankingHelp.textContent = vote
+    ? `${pairedElimination ? "Flopy19 rejoint le jury avec Faeten. " : ""}Relis l’ordre et les justifications selon tes préférences de vote avant de publier.`
+    : "";
   const parent = $("#people-editor");
   parent.replaceChildren();
   // Canonical order: tiers S–D, then the manually chosen order within each tier.
@@ -340,6 +367,8 @@ function renderPeople() {
   const alive = current.draft.people.filter((person) => !person.eliminated);
   current.draft.people.forEach((person, i) => {
     const name = playerDisplayName(person.name);
+    const playerId = findPlayer(person.name)?.id;
+    const linkedFlopy = pairedElimination && playerId === "flopy19";
     const card = el("div", `edit-item tier-${person.tier}`);
     card.classList.toggle("is-eliminated", !!person.eliminated);
     const identity = el("div", "editor-player-identity");
@@ -376,6 +405,7 @@ function renderPeople() {
       },
     );
     nameInput.setAttribute("list", "season-player-names");
+    nameInput.readOnly = linkedFlopy;
     const eliminationLabel = el("label", "elimination-toggle");
     const elimination = el("input");
     elimination.type = "checkbox";
@@ -384,8 +414,12 @@ function renderPeople() {
       `${name || "Ce joueur"} : éliminé à cet épisode (ou auparavant)`,
     );
     elimination.checked = !!person.eliminated;
+    elimination.disabled = linkedFlopy;
     elimination.addEventListener("change", () => {
       person.eliminated = elimination.checked;
+      if (findPlayer(person.name)?.id === "faeten") {
+        setFlopyElimination(people, elimination.checked);
+      }
       markDirty();
       renderPeople();
     });
@@ -405,9 +439,9 @@ function renderPeople() {
     });
     immunityLabel.append(immunity, document.createTextNode("Immunité gagnée à cet épisode"));
     card.append(immunityLabel);
-    const label = el("label", "", "Niveau de confiance");
+    const label = el("label", "", vote ? "Préférence de vote" : "Niveau de confiance");
     const select = el("select");
-    tiers.forEach((tier) => {
+    (vote ? finalVoteTiers : tiers).forEach((tier) => {
       const option = el("option", "", `${tier.id} — ${tier.label}`);
       option.value = tier.id;
       select.append(option);
@@ -449,19 +483,24 @@ function renderPeople() {
       i === current.draft.people.length - 1 ||
       current.draft.people[i + 1].tier !== person.tier ||
       !!current.draft.people[i + 1].eliminated;
+    const remove = button("Supprimer", () => {
+      if (
+        (person.name || person.reason) &&
+        !confirm("Retirer cette personne du classement de cet épisode ?")
+      )
+        return;
+      if (findPlayer(person.name)?.id === "faeten" && person.eliminated) {
+        setFlopyElimination(people, false);
+      }
+      people.splice(people.indexOf(person), 1);
+      markDirty();
+      renderPeople();
+    });
+    remove.disabled = linkedFlopy;
     actions.append(
       up,
       down,
-      button("Supprimer", () => {
-        if (
-          (person.name || person.reason) &&
-          !confirm("Retirer cette personne du classement de cet épisode ?")
-        )
-          return;
-        current.draft.people.splice(i, 1);
-        markDirty();
-        renderPeople();
-      }),
+      remove,
     );
     card.append(actions);
     parent.append(card);

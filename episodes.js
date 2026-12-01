@@ -1,5 +1,5 @@
-import { el, renderEpisode } from "./episode-view.js?v=69426dcba7f0d919";
-import { createRosterSwap } from "./roster-swap.js?v=69426dcba7f0d919";
+import { el, renderEpisode } from "./episode-view.js?v=82281e493065f865";
+import { createRosterSwap } from "./roster-swap.js?v=82281e493065f865";
 const roster = createRosterSwap(document.querySelector("#season-roster"));
 roster.update();
 const status = document.querySelector("#viewer-status");
@@ -38,8 +38,8 @@ try {
         if (id === episode.id) link.setAttribute("aria-current", "true");
         else link.removeAttribute("aria-current");
       });
-      renderEpisode(document.querySelector("#episode-view"), episode);
       roster.update(episode);
+      renderEpisode(document.querySelector("#episode-view"), episode, { autoplayFinale: true });
     }
     window.addEventListener("hashchange", show);
     show();

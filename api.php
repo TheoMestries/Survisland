@@ -52,7 +52,7 @@ function validateEpisode(array $input, array $media): array {
         if (!is_array($item)) fail('Personne invalide.');
         $name = textField($item, 'name', 80, true);
         $tier = $item['tier'] ?? '';
-        if (!in_array($tier, ['S', 'A', 'B', 'C', 'D', 'U'], true)) fail('Niveau de confiance invalide.');
+        if (!in_array($tier, ['S', 'A', 'B', 'C', 'D', 'U'], true)) fail('Niveau de classement invalide.');
         if (in_array(mb_strtolower($name), $names, true)) fail('Chaque personne doit apparaître une seule fois.');
         $names[] = mb_strtolower($name);
         $eliminated = $item['eliminated'] ?? false;
