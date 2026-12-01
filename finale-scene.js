@@ -1,28 +1,40 @@
-import { isJuryMember, playerDisplayName, playerIdentity } from "./roster.js?v=82281e493065f865";
+import { findPlayer, isJuryMember, playerDisplayName, playerIdentity } from "./roster.js?v=035895db72c6c054";
 
 const seenFinales = new Set();
+const preJuryOrder = ["sheep", "fusoya", "templik", "romain", "chifuyu", "dvil", "twizzyx"];
+const juryOrder = ["kchouky", "mel", "aelita", "jenna", "xyneas", "paulo", "faeten", "flopy19"];
+const playerId = (person) => findPlayer(person.name)?.id;
 
-function fillPortraits(list, people) {
-  people.forEach((person, index) => {
-    const card = document.createElement("li");
-    card.className = "finale-card";
-    card.style.setProperty("--arrival-delay", `${index * 65}ms`);
-    const frame = document.createElement("span");
-    frame.className = "finale-frame";
-    const identity = playerIdentity(person.name, undefined, 3);
-    identity.querySelector(".team-history, .team-badge")?.remove();
-    const image = identity.querySelector("img");
-    if (image) {
-      image.loading = "eager";
-      image.alt = "";
-    }
-    frame.append(identity);
-    const name = document.createElement("span");
-    name.textContent = playerDisplayName(person.name);
-    name.title = name.textContent;
-    card.append(frame, name);
-    list.append(card);
-  });
+export function finaleJuryCandidates(people) {
+  return people.filter((person) => isJuryMember(person, 3) && !juryOrder.includes(playerId(person)));
+}
+
+function orderedPeople(people, ids) {
+  const positions = new Map(ids.map((id, index) => [id, index]));
+  return [...people].sort((a, b) =>
+    (positions.get(playerId(a)) ?? ids.length) - (positions.get(playerId(b)) ?? ids.length),
+  );
+}
+
+function addPortrait(list, person, index) {
+  const card = document.createElement("li");
+  card.className = "finale-card";
+  card.style.setProperty("--arrival-delay", `${100 + index * 300}ms`);
+  const frame = document.createElement("span");
+  frame.className = "finale-frame";
+  const identity = playerIdentity(person.name, undefined, 3);
+  identity.querySelector(".team-history, .team-badge")?.remove();
+  const image = identity.querySelector("img");
+  if (image) {
+    image.loading = "eager";
+    image.alt = "";
+  }
+  frame.append(identity);
+  const name = document.createElement("span");
+  name.textContent = playerDisplayName(person.name);
+  name.title = name.textContent;
+  card.append(frame, name);
+  list.append(card);
 }
 
 export function addFinaleScene(board, episode, finalists, autoplay) {
@@ -34,9 +46,20 @@ export function addFinaleScene(board, episode, finalists, autoplay) {
   board.append(launch);
 
   function open() {
-    const jury = episode.people.filter((person) => isJuryMember(person, 3));
-    const departures = episode.people.filter((person) => person.eliminated && !isJuryMember(person, 3));
-    const midpoint = Math.ceil(departures.length / 2);
+    const candidates = finaleJuryCandidates(episode.people);
+    const candidateIds = candidates.map(playerId);
+    const top5 = findPlayer(episode.finale?.top5 || "")?.id;
+    const top4 = findPlayer(episode.finale?.top4 || "")?.id;
+    const lastJurors = [
+      ...candidateIds.filter((id) => id === top5),
+      ...candidateIds.filter((id) => id !== top5 && id !== top4),
+      ...candidateIds.filter((id) => id === top4 && id !== top5),
+    ];
+    const jury = orderedPeople(episode.people.filter((person) => isJuryMember(person, 3)), [...juryOrder, ...lastJurors]);
+    const departures = orderedPeople(
+      episode.people.filter((person) => person.eliminated && !isJuryMember(person, 3)),
+      preJuryOrder,
+    );
     const dialog = document.createElement("dialog");
     dialog.className = "finale-dialog";
     dialog.setAttribute("aria-labelledby", "finale-title");
@@ -46,27 +69,16 @@ export function addFinaleScene(board, episode, finalists, autoplay) {
         <button type="button" class="btn btn-secondary btn-small" autofocus>Fermer</button>
       </header>
       <div class="finale-cast">
-        <section class="finale-group finale-group--finalists">
-          <h3>Finalistes</h3>
-          <ul class="finale-portraits"></ul>
-        </section>
-        <section class="finale-group finale-group--jury">
-          <h3>Jury</h3>
-          <ul class="finale-portraits"></ul>
-        </section>
-        <section class="finale-group finale-group--departures">
-          <h3>Éliminés avant le jury</h3>
-          <ul class="finale-portraits finale-wing--left"></ul>
-          <ul class="finale-portraits finale-wing--right"></ul>
-        </section>
+        <ul class="finale-portraits finale-group--finalists" aria-label="Finalistes"></ul>
+        <ul class="finale-portraits finale-group--jury" aria-label="Jury"></ul>
+        <ul class="finale-portraits finale-wing finale-wing--left" aria-label="Éliminés avant le jury, côté gauche"></ul>
+        <ul class="finale-portraits finale-wing finale-wing--right" aria-label="Éliminés avant le jury, côté droit"></ul>
       </div>
     `;
     const [finalistList, juryList, left, right] = dialog.querySelectorAll(".finale-portraits");
-    fillPortraits(finalistList, finalists);
-    fillPortraits(juryList, jury);
-    fillPortraits(left, departures.slice(0, midpoint));
-    fillPortraits(right, departures.slice(midpoint));
-    dialog.querySelector(".finale-group--departures").hidden = !departures.length;
+    departures.forEach((person, index) => addPortrait(index % 2 === 0 ? left : right, person, index));
+    jury.forEach((person, index) => addPortrait(juryList, person, departures.length + index));
+    finalists.forEach((person, index) => addPortrait(finalistList, person, departures.length + jury.length + index));
     dialog.querySelector("button").addEventListener("click", () => dialog.close());
     dialog.addEventListener("close", () => dialog.remove(), { once: true });
     launch.after(dialog);

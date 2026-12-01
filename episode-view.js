@@ -1,7 +1,7 @@
-import { playerIdentity, playerDisplayName, findPlayer, playerTeam, getViewedSwap, eliminationLabel, isJuryMember } from "./roster.js?v=82281e493065f865";
-import { renderGallery } from "./episode-gallery.js?v=82281e493065f865";
-import { playSound } from "./site-audio.js?v=82281e493065f865";
-import { addFinaleScene } from "./finale-scene.js?v=82281e493065f865";
+import { playerIdentity, playerDisplayName, findPlayer, playerTeam, getViewedSwap, eliminationLabel, isJuryMember } from "./roster.js?v=035895db72c6c054";
+import { renderGallery } from "./episode-gallery.js?v=035895db72c6c054";
+import { playSound } from "./site-audio.js?v=035895db72c6c054";
+import { addFinaleScene } from "./finale-scene.js?v=035895db72c6c054";
 const renderedEpisodes = new WeakMap();
 export const tiers = [
   { id: "S", label: "Confiance totale", note: "Le cœur de la ruche" },
@@ -44,7 +44,7 @@ export function rankedPeople(people) {
 
 function immunityIcon(className) {
   const icon = el("img", className);
-  icon.src = "assets/images/immunity-badge.svg?v=82281e493065f865";
+  icon.src = "assets/images/immunity-badge.svg?v=035895db72c6c054";
   icon.alt = "";
   icon.width = 64;
   icon.height = 78;

@@ -1,4 +1,4 @@
-import { playSound } from "./site-audio.js?v=82281e493065f865";
+import { playSound } from "./site-audio.js?v=035895db72c6c054";
 
 // Historical departure order and teams, independent of later swaps and jury status.
 const departures = [

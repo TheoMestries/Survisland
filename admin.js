@@ -1,7 +1,8 @@
-import { tiers, finalVoteTiers, finalVoteTitle, isFinalVote, el, renderEpisode, rankedPeople } from "./episode-view.js?v=82281e493065f865";
-import { players, findPlayer, freshRanking, playerIdentity, playerDisplayName, eliminationLabel } from "./roster.js?v=82281e493065f865";
-import { imageUrl } from "./episode-gallery.js?v=82281e493065f865";
-import { playSound } from "./site-audio.js?v=82281e493065f865";
+import { tiers, finalVoteTiers, finalVoteTitle, isFinalVote, el, renderEpisode, rankedPeople } from "./episode-view.js?v=035895db72c6c054";
+import { players, findPlayer, freshRanking, playerIdentity, playerDisplayName, eliminationLabel } from "./roster.js?v=035895db72c6c054";
+import { imageUrl } from "./episode-gallery.js?v=035895db72c6c054";
+import { playSound } from "./site-audio.js?v=035895db72c6c054";
+import { finaleJuryCandidates } from "./finale-scene.js?v=035895db72c6c054";
 const $ = (selector) => document.querySelector(selector);
 let csrf = "",
   records = [],
@@ -89,14 +90,13 @@ function fillPicker() {
     });
   picker.value = current?.id || "";
 }
-function newEpisode(people) {
+function newEpisode(source) {
+  const latest = [...records].sort((a, b) => b.draft.number - a.draft.number)[0]?.draft;
+  let people = source?.people;
   if (!people) {
-    const latest = [...records].sort(
-      (a, b) => b.draft.number - a.draft.number,
-    )[0];
     people = freshRanking().map((person) => ({
       ...person,
-      eliminated: !!latest?.draft.people.find(
+      eliminated: !!latest?.people.find(
         (previous) =>
           (findPlayer(previous.name)?.id || previous.name.toLowerCase()) ===
           findPlayer(person.name).id,
@@ -114,6 +114,7 @@ function newEpisode(people) {
       questions: [],
       images: [],
       people: structuredClone(people).map((person) => ({ ...person, immune: false })),
+      finale: structuredClone((source || latest)?.finale),
     },
   };
   display();
@@ -343,10 +344,41 @@ function setFlopyElimination(people, eliminated) {
   }
   return true;
 }
+const finaleSlots = ["top5", "top4"];
+function renderFinaleSettings() {
+  const episode = current.draft;
+  const candidates = finaleJuryCandidates(episode.people).sort((a, b) =>
+    playerDisplayName(a.name).localeCompare(playerDisplayName(b.name), "fr"),
+  );
+  $("#finale-settings").hidden = !isFinalVote(episode.people)
+    && !candidates.length && episode.people.filter((person) => !person.eliminated).length !== 3;
+
+  const selections = Object.fromEntries(finaleSlots.map((slot) => {
+    const selectedId = findPlayer(episode.finale?.[slot] || "")?.id;
+    return [slot, candidates.find((person) => findPlayer(person.name)?.id === selectedId)?.name.trim() || ""];
+  }));
+  if (episode.finale) episode.finale = selections;
+
+  finaleSlots.forEach((slot) => {
+    const select = $(`#finale-${slot}`);
+    const otherSelection = selections[slot === "top5" ? "top4" : "top5"];
+    select.replaceChildren(el("option", "", "À indiquer"));
+    select.firstChild.value = "";
+    candidates.forEach((person) => {
+      const option = el("option", "", playerDisplayName(person.name));
+      option.value = person.name.trim();
+      option.disabled = option.value === otherSelection;
+      select.append(option);
+    });
+    select.value = selections[slot];
+    select.disabled = !candidates.length;
+  });
+}
 function renderPeople() {
   const people = current.draft.people;
   const pairedElimination = Boolean(findRankingPlayer(people, "faeten")?.eliminated);
   if (pairedElimination && setFlopyElimination(people, true)) markDirty();
+  renderFinaleSettings();
   const vote = isFinalVote(people);
   $("#ranking-heading").textContent = `03 / ${vote ? finalVoteTitle : "Le classement de confiance"}`;
   const rankingHelp = $("#ranking-help");
@@ -398,6 +430,7 @@ function renderPeople() {
           `${value || "Ce joueur"} : éliminé à cet épisode (ou auparavant)`,
         );
         immunity.setAttribute("aria-label", `${value || "Ce joueur"} : immunité gagnée à cet épisode`);
+        renderFinaleSettings();
       },
       {
         required: true,
@@ -599,7 +632,7 @@ $("#new-episode").addEventListener("click", () => {
   if (canLeave()) newEpisode();
 });
 $("#copy-episode").addEventListener("click", () => {
-  if (canLeave()) newEpisode(current.draft.people);
+  if (canLeave()) newEpisode(current.draft);
 });
 $("#copy-previous-ranking").addEventListener("click", () => {
   const previous = previousEpisode();
@@ -610,7 +643,7 @@ $("#copy-previous-ranking").addEventListener("click", () => {
   if (
     hasRanking &&
     !confirm(
-      `Remplacer le classement en cours, ses justifications et ses éliminations par ceux de l’épisode ${previous.draft.number} ? Tes questions et réponses seront conservées.`,
+      `Reprendre le classement, les éliminations et l’ordre de la finale de l’épisode ${previous.draft.number} ? Tes questions et réponses seront conservées.`,
     )
   )
     return;
@@ -620,11 +653,19 @@ $("#copy-previous-ranking").addEventListener("click", () => {
   current.draft.people = structuredClone(previous.draft.people).map((person) => ({
     ...person, immune: immunities.get(playerKey(person)) || false,
   }));
+  current.draft.finale = structuredClone(previous.draft.finale);
   markDirty();
   renderPeople();
   notice(
     `Classement de l’épisode ${previous.draft.number} repris. Enregistre le brouillon pour conserver ces modifications.`,
   );
+});
+finaleSlots.forEach((slot) => {
+  $(`#finale-${slot}`).addEventListener("change", (event) => {
+    current.draft.finale = { ...current.draft.finale, [slot]: event.target.value };
+    markDirty();
+    renderFinaleSettings();
+  });
 });
 $("#admin-picker").addEventListener("change", (event) => {
   if (!canLeave()) {

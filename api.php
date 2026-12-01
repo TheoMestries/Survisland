@@ -48,6 +48,7 @@ function validateEpisode(array $input, array $media): array {
         $result['questions'][] = ['question' => textField($item, 'question', 2000, true), 'answer' => textField($item, 'answer', 20000)];
     }
     $names = [];
+    $eliminatedNames = [];
     foreach ($input['people'] as $item) {
         if (!is_array($item)) fail('Personne invalide.');
         $name = textField($item, 'name', 80, true);
@@ -57,10 +58,20 @@ function validateEpisode(array $input, array $media): array {
         $names[] = mb_strtolower($name);
         $eliminated = $item['eliminated'] ?? false;
         if (!is_bool($eliminated)) fail('Statut d’élimination invalide.');
+        if ($eliminated) $eliminatedNames[] = mb_strtolower($name);
         $immune = $item['immune'] ?? false;
         if (!is_bool($immune)) fail('Statut d’immunité invalide.');
         $result['people'][] = ['name' => $name, 'tier' => $tier, 'reason' => textField($item, 'reason', 5000), 'eliminated' => $eliminated, 'immune' => $immune];
     }
+    $finale = $input['finale'] ?? [];
+    if (!is_array($finale)) fail('Ordre de la finale invalide.');
+    $top5 = textField($finale, 'top5', 80);
+    $top4 = textField($finale, 'top4', 80);
+    if ($top5 !== '' && mb_strtolower($top5) === mb_strtolower($top4)) fail('Indique deux joueurs différents pour le Top 5 et le Top 4.');
+    foreach ([$top5, $top4] as $name) {
+        if ($name !== '' && !in_array(mb_strtolower($name), $eliminatedNames, true)) fail('Le Top 5 et le Top 4 doivent être marqués comme éliminés.');
+    }
+    if ($top5 !== '' || $top4 !== '') $result['finale'] = ['top5' => $top5, 'top4' => $top4];
     $result['images'] = validateImages($input['images'] ?? [], $media);
     return $result;
 }
