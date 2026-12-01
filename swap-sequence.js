@@ -1,5 +1,5 @@
-import { createSwapParticles } from "./swap-particles.js?v=035895db72c6c054";
-import { playSound, startSwarm } from "./site-audio.js?v=035895db72c6c054";
+import { createSwapParticles } from "./swap-particles.js?v=9dd54c4ffb21a86f";
+import { playSound, startSwarm } from "./site-audio.js?v=9dd54c4ffb21a86f";
 
 const timingScale = 0.55;
 
@@ -66,7 +66,7 @@ export function createSwapSequence(stage, { players, teams, swapTeams }) {
   const rings = el("div", "sw-core-rings");
   rings.append(el("span", ""), el("span", ""), el("span", ""));
   const hive = el("img", "sw-core-hive");
-  hive.src = "assets/images/swap-hive.svg?v=035895db72c6c054";
+  hive.src = "assets/images/swap-hive.svg?v=9dd54c4ffb21a86f";
   hive.alt = "";
   core.append(
     el("div", "sw-vortex-ring"),

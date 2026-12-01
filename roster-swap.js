@@ -1,8 +1,8 @@
-import { players, teams, renderRoster, swapTeams, secondSwapTeams, secondSwapMoves, mergeTeams, markSwapViewed, getViewedSwap } from "./roster.js?v=035895db72c6c054";
-import { playSound, createSoundToggle } from "./site-audio.js?v=035895db72c6c054";
-import { createSwapSequence } from "./swap-sequence.js?v=035895db72c6c054";
-import { createSecondSwapSequence } from "./swap-second-sequence.js?v=035895db72c6c054";
-import { createMergeSequence } from "./merge-sequence.js?v=035895db72c6c054";
+import { players, teams, renderRoster, swapTeams, secondSwapTeams, secondSwapMoves, mergeTeams, markSwapViewed, getViewedSwap } from "./roster.js?v=9dd54c4ffb21a86f";
+import { playSound, createSoundToggle } from "./site-audio.js?v=9dd54c4ffb21a86f";
+import { createSwapSequence } from "./swap-sequence.js?v=9dd54c4ffb21a86f";
+import { createSecondSwapSequence } from "./swap-second-sequence.js?v=9dd54c4ffb21a86f";
+import { createMergeSequence } from "./merge-sequence.js?v=9dd54c4ffb21a86f";
 
 // Composition du swap : les éliminations ultérieures ne changent pas ce tirage.
 export { swapTeams };

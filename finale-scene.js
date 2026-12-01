@@ -1,4 +1,4 @@
-import { findPlayer, isJuryMember, playerDisplayName, playerIdentity } from "./roster.js?v=035895db72c6c054";
+import { findPlayer, isJuryMember, playerDisplayName, playerIdentity } from "./roster.js?v=9dd54c4ffb21a86f";
 
 const seenFinales = new Set();
 const preJuryOrder = ["sheep", "fusoya", "templik", "romain", "chifuyu", "dvil", "twizzyx"];
@@ -69,6 +69,17 @@ export function addFinaleScene(board, episode, finalists, autoplay) {
         <button type="button" class="btn btn-secondary btn-small" autofocus>Fermer</button>
       </header>
       <div class="finale-cast">
+        <div class="finale-camp" aria-hidden="true">
+          <div class="finale-fire">
+            <span class="finale-flame finale-flame--outer"></span>
+            <span class="finale-flame finale-flame--inner"></span>
+            <span class="finale-ember"></span>
+            <span class="finale-ember"></span>
+            <span class="finale-ember"></span>
+          </div>
+          <span class="finale-bee finale-bee--left"></span>
+          <span class="finale-bee finale-bee--right"></span>
+        </div>
         <ul class="finale-portraits finale-group--finalists" aria-label="Finalistes"></ul>
         <ul class="finale-portraits finale-group--jury" aria-label="Jury"></ul>
         <ul class="finale-portraits finale-wing finale-wing--left" aria-label="Éliminés avant le jury, côté gauche"></ul>

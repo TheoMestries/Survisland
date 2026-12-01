@@ -798,15 +798,123 @@ body:has(.finale-dialog[open]) {
   padding: clamp(16px, 3vw, 36px);
   overflow: hidden;
   text-align: center;
+  background: radial-gradient(ellipse at 50% 41%, #613819, #241913 47%, #141216 85%);
 }
 .finale-cast::before {
   content: "";
   position: absolute;
-  inset: 0 0 min(28%, 144px);
+  inset: 0;
   z-index: -1;
   background:
-    linear-gradient(#10101926, transparent 65%, #111218),
-    url("assets/images/survisland-campfire-night.png?v=035895db72c6c054") center bottom / cover no-repeat;
+    url("assets/images/honeycomb.svg?v=9dd54c4ffb21a86f") center / 72px auto;
+  mask-image: radial-gradient(ellipse at center, transparent 18%, #000 68%);
+}
+.finale-camp {
+  position: relative;
+  grid-area: camp;
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+}
+.finale-camp::before {
+  content: "";
+  position: absolute;
+  inset: auto 17% 0;
+  height: 32%;
+  background: radial-gradient(ellipse, #ffae525c, #e4772726 50%, transparent 72%);
+}
+.finale-fire {
+  position: relative;
+  isolation: isolate;
+  width: min(60%, 156px);
+  height: 100%;
+}
+.finale-fire::before,
+.finale-fire::after {
+  content: "";
+  position: absolute;
+  inset: auto 16% 12%;
+  height: 14%;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 12px, #2d160e70 12px 15px),
+    linear-gradient(#76401e, #492518);
+  box-shadow: inset 0 2px #b76b39, 0 3px #24150e;
+  transform: rotate(12deg);
+}
+.finale-fire::before {
+  z-index: -1;
+  transform: rotate(-12deg);
+}
+.finale-flame {
+  position: absolute;
+  transform-origin: 50% 100%;
+  clip-path: polygon(
+    8% 100%, 8% 76%, 0 76%, 0 53%, 17% 53%, 17% 65%, 29% 65%,
+    29% 37%, 42% 37%, 42% 13%, 53% 13%, 53% 0, 64% 0,
+    64% 31%, 75% 31%, 75% 54%, 85% 54%, 85% 41%, 100% 41%,
+    100% 79%, 89% 79%, 89% 100%
+  );
+  animation: finale-flame 1.15s ease-in-out infinite alternate;
+}
+.finale-flame--outer {
+  inset: 4% 12% 20%;
+  background: linear-gradient(180deg, #ed6734 8%, #ff942e 63%, #ffc04d);
+}
+.finale-flame--inner {
+  inset: 36% 24% 20% 27%;
+  background: linear-gradient(180deg, #ffd45a, #fff0a0 78%, #fff8dc);
+  animation-delay: -.6s;
+}
+.finale-ember {
+  position: absolute;
+  bottom: 60%;
+  left: 32%;
+  width: 4px;
+  aspect-ratio: 1;
+  background: #ffd879;
+  box-shadow: 0 0 8px #ffae42;
+  animation: finale-ember 2s linear infinite;
+}
+.finale-ember:nth-of-type(4) {
+  left: 61%;
+  animation-delay: -.8s;
+}
+.finale-ember:nth-of-type(5) {
+  left: 70%;
+  animation-delay: -1.5s;
+}
+.finale-bee {
+  position: absolute;
+  width: clamp(27px, 5vw, 53px);
+  aspect-ratio: 4 / 3;
+  background: url("assets/images/bee.svg?v=9dd54c4ffb21a86f") center / contain no-repeat;
+  filter: drop-shadow(0 0 6px #ffc85766);
+  animation: finale-bee 2.4s ease-in-out infinite alternate;
+}
+.finale-bee--left {
+  top: 29%;
+  left: 4%;
+  --bee-facing: 1;
+}
+.finale-bee--right {
+  top: 10%;
+  right: 3%;
+  --bee-facing: -1;
+  animation-delay: -1.2s;
+}
+@keyframes finale-flame {
+  from { transform: scale(1, .9) skewX(-4deg); }
+  to { transform: scale(.93, 1.04) skewX(5deg); }
+}
+@keyframes finale-ember {
+  from { opacity: 0; transform: translate(0, 0); }
+  20% { opacity: 1; }
+  to { opacity: 0; transform: translate(-13px, -56px); }
+}
+@keyframes finale-bee {
+  from { transform: translate(-5px, 5px) scaleX(var(--bee-facing)); }
+  to { transform: translate(7px, -8px) scaleX(var(--bee-facing)); }
 }
 .finale-group--finalists {
   grid-area: finalists;
@@ -904,9 +1012,6 @@ body:has(.finale-dialog[open]) {
     gap: 12px 6px;
     padding: 18px 10px 24px;
   }
-  .finale-cast::before {
-    background-size: auto, auto 170%;
-  }
   .finale-portraits {
     gap: 8px 6px;
   }
@@ -927,8 +1032,16 @@ body:has(.finale-dialog[open]) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .finale-card {
+  .finale-card,
+  .finale-flame,
+  .finale-bee {
     animation: none;
+  }
+  .finale-ember {
+    display: none;
+  }
+  .finale-bee--right {
+    transform: scaleX(-1);
   }
 }
 .editor-rank {

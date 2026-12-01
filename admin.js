@@ -1,8 +1,8 @@
-import { tiers, finalVoteTiers, finalVoteTitle, isFinalVote, el, renderEpisode, rankedPeople } from "./episode-view.js?v=035895db72c6c054";
-import { players, findPlayer, freshRanking, playerIdentity, playerDisplayName, eliminationLabel } from "./roster.js?v=035895db72c6c054";
-import { imageUrl } from "./episode-gallery.js?v=035895db72c6c054";
-import { playSound } from "./site-audio.js?v=035895db72c6c054";
-import { finaleJuryCandidates } from "./finale-scene.js?v=035895db72c6c054";
+import { tiers, finalVoteTiers, finalVoteTitle, isFinalVote, el, renderEpisode, rankedPeople } from "./episode-view.js?v=9dd54c4ffb21a86f";
+import { players, findPlayer, freshRanking, playerIdentity, playerDisplayName, eliminationLabel } from "./roster.js?v=9dd54c4ffb21a86f";
+import { imageUrl } from "./episode-gallery.js?v=9dd54c4ffb21a86f";
+import { playSound } from "./site-audio.js?v=9dd54c4ffb21a86f";
+import { finaleJuryCandidates } from "./finale-scene.js?v=9dd54c4ffb21a86f";
 const $ = (selector) => document.querySelector(selector);
 let csrf = "",
   records = [],

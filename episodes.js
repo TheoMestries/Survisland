@@ -1,5 +1,5 @@
-import { el, renderEpisode } from "./episode-view.js?v=035895db72c6c054";
-import { createRosterSwap } from "./roster-swap.js?v=035895db72c6c054";
+import { el, renderEpisode } from "./episode-view.js?v=9dd54c4ffb21a86f";
+import { createRosterSwap } from "./roster-swap.js?v=9dd54c4ffb21a86f";
 const roster = createRosterSwap(document.querySelector("#season-roster"));
 roster.update();
 const status = document.querySelector("#viewer-status");

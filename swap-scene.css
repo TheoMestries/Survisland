@@ -421,7 +421,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: url("assets/images/honeycomb.svg?v=035895db72c6c054") center / 160px;
+  background: url("assets/images/honeycomb.svg?v=9dd54c4ffb21a86f") center / 160px;
   opacity: 0.055;
   mask-image: radial-gradient(ellipse at center, #000, transparent 80%);
   pointer-events: none;

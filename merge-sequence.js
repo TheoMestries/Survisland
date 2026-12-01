@@ -1,6 +1,6 @@
-import { playSound, startSwarm, startMusic } from "./site-audio.js?v=035895db72c6c054";
-import { createSwapParticles } from "./swap-particles.js?v=035895db72c6c054";
-import { playMergeTribute } from "./merge-tribute.js?v=035895db72c6c054";
+import { playSound, startSwarm, startMusic } from "./site-audio.js?v=9dd54c4ffb21a86f";
+import { createSwapParticles } from "./swap-particles.js?v=9dd54c4ffb21a86f";
+import { playMergeTribute } from "./merge-tribute.js?v=9dd54c4ffb21a86f";
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -63,7 +63,7 @@ export function createMergeSequence(stage, { players, teams, mergeTeams, previou
     wordmark.append(element);
     const bee = node("div", "sm-bee");
     const image = node("img", "sm-bee-sprite");
-    image.src = "assets/images/bee.svg?v=035895db72c6c054";
+    image.src = "assets/images/bee.svg?v=9dd54c4ffb21a86f";
     image.alt = "";
     image.draggable = false;
     bee.append(image);
@@ -133,7 +133,7 @@ export function createMergeSequence(stage, { players, teams, mergeTeams, previou
   }
   async function run() {
     startedAt = performance.now();
-    music = startMusic("assets/audio/horn-of-plenty.mp3?v=035895db72c6c054");
+    music = startMusic("assets/audio/horn-of-plenty.mp3?v=9dd54c4ffb21a86f");
     await Promise.race([
       Promise.all([music.ready, ...cards.map(({ image }) => image.decode().catch(() => {}))]),
       wait(1000, false),
