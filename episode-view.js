@@ -1,7 +1,7 @@
-import { playerIdentity, playerDisplayName, findPlayer, playerTeam, getViewedSwap, eliminationLabel, isJuryMember } from "./roster.js?v=9dd54c4ffb21a86f";
-import { renderGallery } from "./episode-gallery.js?v=9dd54c4ffb21a86f";
-import { playSound } from "./site-audio.js?v=9dd54c4ffb21a86f";
-import { addFinaleScene } from "./finale-scene.js?v=9dd54c4ffb21a86f";
+import { playerIdentity, playerDisplayName, findPlayer, playerTeam, getViewedSwap, eliminationLabel, isJuryMember } from "./roster.js?v=5669d2631b0d1b89";
+import { renderGallery } from "./episode-gallery.js?v=5669d2631b0d1b89";
+import { playSound } from "./site-audio.js?v=5669d2631b0d1b89";
+import { addFinaleScene } from "./finale-scene.js?v=5669d2631b0d1b89";
 const renderedEpisodes = new WeakMap();
 export const tiers = [
   { id: "S", label: "Confiance totale", note: "Le cœur de la ruche" },
@@ -44,7 +44,7 @@ export function rankedPeople(people) {
 
 function immunityIcon(className) {
   const icon = el("img", className);
-  icon.src = "assets/images/immunity-badge.svg?v=9dd54c4ffb21a86f";
+  icon.src = "assets/images/immunity-badge.svg?v=5669d2631b0d1b89";
   icon.alt = "";
   icon.width = 64;
   icon.height = 78;
@@ -155,10 +155,11 @@ document.addEventListener("roster-progress-change", () => {
   });
 });
 
-export function renderEpisode(container, episode, { autoplayFinale = false } = {}) {
+export function renderEpisode(container, episode, { episodeHistory = [] } = {}) {
   renderedEpisodes.set(container, episode);
   container.dataset.renderedEpisode = "";
   document.querySelector("#player-dialog[open]")?.close();
+  container.querySelectorAll(".finale-dialog[open]").forEach((dialog) => dialog.close());
   container.replaceChildren();
   const header = el("header", "episode-heading");
   header.append(
@@ -220,7 +221,7 @@ export function renderEpisode(container, episode, { autoplayFinale = false } = {
   });
   container.append(board);
   renderDepartures(container, episode);
-  if (alive.length === 3) addFinaleScene(board, episode, alive, autoplayFinale);
+  if (alive.length === 3) addFinaleScene(board, episode, alive, episodeHistory);
 }
 
 function renderDepartures(container, episode) {

@@ -1,0 +1,598 @@
+.recap-dialog.finale-dialog {
+  --recap-ink: #100e0c;
+  --recap-gold: #e9b65b;
+  --recap-metal: #e6b97054;
+  --recap-ivory: #fff1d2;
+  --recap-display: "Space Grotesk", Inter, system-ui, sans-serif;
+  --recap-serif: Georgia, "Times New Roman", serif;
+  --recap-ease: cubic-bezier(.16, .78, .24, 1);
+  width: min(1380px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 26px);
+  color: var(--recap-ivory);
+  scrollbar-width: thin;
+  scrollbar-color: #b68b4a80 #100e0c;
+  border: 1px solid #aa864f85;
+  border-radius: 6px;
+  background: var(--recap-ink);
+  box-shadow: 0 42px 130px #000d, 0 0 80px #8f661b25;
+}
+.recap-dialog.finale-dialog::backdrop {
+  background: radial-gradient(ellipse at 50% 35%, #221a13e8, #050504f5 80%);
+  backdrop-filter: none;
+}
+.recap-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  min-height: 54px;
+  padding: 8px clamp(12px, 2.7vw, 36px);
+  border-bottom: 1px solid var(--recap-metal);
+  background: #100e0cf5;
+}
+.recap-header h2 {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  max-width: none;
+  margin: 0;
+  color: var(--recap-ivory);
+  font: 700 clamp(.76rem, 1.5vw, .93rem)/1.2 var(--recap-display);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.recap-header h2::before {
+  display: block;
+  flex: none;
+  width: 14px;
+  aspect-ratio: 1;
+  background: var(--recap-gold);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%, 50% 0, 50% 25%, 25% 50%, 50% 75%, 75% 50%, 50% 25%);
+  content: "";
+}
+.recap-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.recap-dialog .recap-controls :is(.btn, .sound-toggle) {
+  gap: 5px;
+  min-height: 34px;
+  padding: 5px 10px;
+  color: #e6d3ad;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  box-shadow: none;
+  font-size: .73rem;
+  font-weight: 600;
+}
+.recap-dialog .recap-controls :is(.btn, .sound-toggle):hover {
+  color: #fff4d8;
+  border-color: var(--recap-metal);
+  background: #d6a65217;
+}
+.recap-dialog .recap-controls :is(.btn, .sound-toggle):focus-visible {
+  outline: 2px solid var(--recap-gold);
+  outline-offset: -2px;
+}
+.recap-stage {
+  --recap-stage-pad: clamp(14px, 4vw, 58px);
+  --recap-camera: scale(1.015);
+  --recap-grade: linear-gradient(90deg, #0d0a08d4, #1a110b65 55%, #120d0ba1), linear-gradient(0deg, #0d0b09 0, transparent 70%);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: min(680px, calc(100dvh - 134px));
+  padding: clamp(18px, 3.2dvh, 32px) var(--recap-stage-pad);
+  overflow: hidden;
+  background: #100d0b;
+}
+.recap-theatre,
+.recap-theatre::before,
+.recap-theatre::after,
+.recap-frame,
+.recap-particles,
+.recap-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.recap-theatre {
+  z-index: -5;
+  overflow: hidden;
+  background: #0e0a07;
+}
+.recap-theatre::before {
+  inset: -2%;
+  background: url("assets/images/season32-council.png?v=5669d2631b0d1b89") center 48% / cover no-repeat;
+  transform: var(--recap-camera);
+  transition: transform 1.25s cubic-bezier(.15, .55, .25, 1);
+  content: "";
+}
+.recap-theatre::after {
+  background: var(--recap-grade);
+  box-shadow: inset 0 0 100px #0e0908ad;
+  content: "";
+}
+.recap-stage[data-act="opening"] {
+  --recap-grade: radial-gradient(ellipse at 50% 43%, #130b04e0 4%, #140c07a8 50%, #07070bed 93%),
+    linear-gradient(0deg, #100607b3, transparent 68%);
+}
+.recap-stage[data-act="opening"] .recap-theatre::before {
+  animation: recap-camera-in 4s cubic-bezier(.18, .64, .35, 1) both;
+}
+.recap-stage[data-act="council"] {
+  --recap-camera: scale(1.12) translateX(1.5%);
+}
+.recap-stage[data-act="vote"] {
+  --recap-camera: scale(1.07) translateX(-1.5%);
+  --recap-grade: linear-gradient(110deg, #120e0ad9 5%, #19130aad 48%, #100c0aeb 75%), linear-gradient(0deg, #0a0807 0%, transparent 65%);
+}
+.recap-stage[data-act="verdict"] {
+  --recap-camera: scale(1.16);
+  --recap-grade: radial-gradient(ellipse at 50% 45%, #2d1609e8, #080604fa 76%);
+}
+.recap-stage[data-act="winner"] {
+  --recap-camera: scale(1.02);
+  --recap-grade: radial-gradient(ellipse at 50% 48%, #ad601641, transparent 58%), linear-gradient(0deg, #110b08fa, #221308bf 56%, #120c0af7);
+}
+.recap-frame {
+  z-index: 6;
+  inset: 10px;
+  --camera-rule: linear-gradient(#f2c1718f, #f2c17135);
+  background:
+    var(--camera-rule) top left / 23px 1px no-repeat,
+    var(--camera-rule) top left / 1px 23px no-repeat,
+    var(--camera-rule) top right / 23px 1px no-repeat,
+    var(--camera-rule) top right / 1px 23px no-repeat,
+    var(--camera-rule) bottom left / 23px 1px no-repeat,
+    var(--camera-rule) bottom left / 1px 23px no-repeat,
+    var(--camera-rule) bottom right / 23px 1px no-repeat,
+    var(--camera-rule) bottom right / 1px 23px no-repeat;
+}
+.recap-original-swap {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #3b3020, #10110f 75%);
+}
+.recap-original-swap.swap-overlay .swap-stage {
+  top: 50%;
+}
+.recap-stage:is([data-act="finale-cast"], [data-act="awards"]) {
+  padding-inline: 0;
+}
+.recap-stage:is([data-act="finale-cast"], [data-act="awards"]) > .recap-heading {
+  margin-inline: var(--recap-stage-pad);
+}
+.recap-particles,
+.recap-confetti {
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+}
+.recap-confetti {
+  z-index: 5;
+}
+.recap-confetti span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 14px;
+  background: var(--recap-gold);
+  box-shadow: 0 0 9px #ffe29a78;
+}
+.recap-confetti span:nth-child(3n) {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+}
+.recap-confetti span:nth-child(3n + 1) {
+  width: 14px;
+  height: 3px;
+}
+.recap-opening {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  font-size: min(14vw, 17dvh, 132px);
+  text-align: center;
+  pointer-events: none;
+}
+.recap-opening::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 35%, #ec971936, transparent 40%),
+    linear-gradient(90deg, transparent, #ffab4a47, transparent) center 52% / 80% 1px no-repeat;
+  animation: recap-exposure 2.2s ease-out both;
+  content: "";
+}
+.recap-crest {
+  position: relative;
+  width: min(76vw, 48dvh, 380px);
+  color: #ffcd72;
+  filter: drop-shadow(0 2px 6px #160903) drop-shadow(0 0 15px #fd96293d);
+  animation: recap-crest-in .86s var(--recap-ease) backwards;
+}
+.recap-crest svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.recap-dial {
+  animation: recap-turn 5s cubic-bezier(.15, .55, .25, 1) both;
+}
+.recap-dial path {
+  stroke-dasharray: 1;
+  animation: recap-engrave 1.24s .1s ease-out backwards;
+}
+.recap-wings {
+  animation: recap-unfold .86s .12s var(--recap-ease) backwards;
+}
+.recap-opening em {
+  margin: .02em 0 -.03em;
+  color: #fff3d4;
+  font: italic 400 .65em/1 var(--recap-serif);
+  letter-spacing: -.06em;
+  text-shadow: 0 2px 16px #2c1105;
+  animation: recap-type-in .8s .34s var(--recap-ease) backwards;
+}
+.recap-gilded {
+  display: flex;
+  justify-content: center;
+  text-transform: uppercase;
+  filter: drop-shadow(0 3px 1px #602f10) drop-shadow(0 6px 12px #100603);
+}
+.recap-opening-title {
+  --type-delay: .6s;
+  font: 700 1em/1.05 var(--recap-serif);
+  letter-spacing: .045em;
+  padding-left: .045em;
+}
+.recap-glyph {
+  background:
+    linear-gradient(113deg, transparent 39%, #fff8cc 49%, #fff 50%, transparent 61%) 110% 0 / 300% 100% no-repeat,
+    linear-gradient(#fffbe2 12%, #ffdf97 38%, #ebae51 67%, #bf752f 80%, #ffe098 94%);
+  background-clip: text;
+  color: transparent;
+  animation:
+    recap-glyph-in .72s calc(var(--type-delay, 0s) + var(--i) * 55ms) var(--recap-ease) backwards,
+    recap-shine .51s calc(var(--type-delay, 0s) + .85s + var(--i) * 70ms) ease-in-out both;
+}
+.recap-caption,
+.recap-heading h3 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .92em;
+}
+.recap-caption {
+  margin-top: 1.65em;
+  color: #ffe1a0;
+  font: 700 clamp(.62rem, 1.5vw, .95rem)/1.25 var(--recap-display);
+  letter-spacing: .29em;
+  text-indent: .29em;
+  text-transform: uppercase;
+  animation: recap-caption-in 1.06s .9s var(--recap-ease) backwards;
+}
+:is(.recap-caption, .recap-heading h3)::before,
+:is(.recap-caption, .recap-heading h3)::after {
+  flex: none;
+  width: min(11vw, 115px);
+  height: 7px;
+  background: linear-gradient(90deg, transparent, #edb456) left center / calc(100% - 5px) 1px no-repeat,
+    conic-gradient(from 45deg, #ffe2a5, #b97828, #ffe2a5) right center / 7px 7px no-repeat;
+  clip-path: polygon(0 0, calc(100% - 7px) 0, calc(100% - 7px) 50%, calc(100% - 3.5px) 0, 100% 50%, calc(100% - 3.5px) 100%, calc(100% - 7px) 50%, calc(100% - 7px) 100%, 0 100%);
+  content: "";
+}
+:is(.recap-caption, .recap-heading h3)::after {
+  rotate: 180deg;
+}
+.recap-opening[data-state="leaving"] {
+  animation: recap-opening-out .52s ease-in both;
+}
+.recap-stage[data-act="opening"] :is(.recap-heading, .recap-cast) {
+  visibility: hidden;
+}
+.recap-stage[data-act="verdict"] .recap-opening {
+  font-size: min(14vw, 13dvh, 99px);
+}
+.recap-stage[data-act="verdict"] .recap-opening em {
+  display: none;
+}
+.recap-stage[data-act="verdict"] .recap-crest {
+  animation-delay: .13s;
+}
+.recap-stage[data-act="verdict"] .recap-opening-title {
+  --type-delay: .31s;
+}
+.recap-stage[data-act="verdict"] .recap-caption {
+  animation-delay: .46s;
+}
+.recap-stage[data-act="verdict"] .recap-opening[data-state="leaving"] {
+  animation-duration: .37s;
+}
+.recap-heading {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+  margin-bottom: clamp(14px, 3.2dvh, 29px);
+  text-align: center;
+}
+.recap-heading :is(p, h3) {
+  margin: 0;
+}
+.recap-heading .eyebrow {
+  color: #f4cb82;
+  font-size: clamp(.62rem, 1vw, .75rem);
+  letter-spacing: .19em;
+}
+.recap-heading h3 {
+  gap: .5em;
+  color: var(--recap-ivory);
+  font: 400 clamp(1.48rem, 4.1vw, 3.8rem)/1.05 var(--recap-serif);
+  letter-spacing: -.045em;
+  text-shadow: 0 3px 15px #080501;
+  text-wrap: balance;
+}
+.recap-stage:is([data-act="vote"], [data-act="finale-cast"]) .recap-heading,
+.recap-stage:has(.recap-cast.is-entering) .recap-heading {
+  animation: recap-type-in .68s var(--recap-ease) backwards;
+}
+.recap-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.recap-portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.recap-name {
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+.recap-timeline {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding: 8px clamp(11px, 3vw, 35px) 9px;
+  color: #b6a48b;
+  border-top: 1px solid #c09b5f46;
+  background: #100d0bd9;
+  list-style: none;
+}
+.recap-conclusion {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 3px 6px;
+  border-top: 1px solid var(--recap-metal);
+  background: #100d0b;
+}
+.recap-conclusion :is(a, button) {
+  position: relative;
+  padding: 6px 12px;
+  border: 1px solid var(--recap-metal);
+  border-radius: 2px;
+  color: #ffda92;
+  background: transparent;
+  font-family: inherit;
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+}
+.recap-conclusion a::after {
+  margin-inline-start: .55em;
+  content: "→";
+}
+.recap-conclusion :is(a, button):is(:hover, :focus-visible) {
+  border-color: var(--recap-gold);
+  background: #d6a65217;
+}
+.recap-jump {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  margin: -7px 0 -8px;
+  padding: 7px 4px 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.recap-jump:enabled { color: #ffda92; cursor: pointer; }
+.recap-jump:enabled::after {
+  width: .43em;
+  height: .43em;
+  border-top: 1px solid;
+  border-right: 1px solid;
+  transform: rotate(45deg);
+  content: "";
+}
+.recap-jump:is(:hover:enabled, :focus-visible) { color: white; text-decoration: underline; }
+.recap-jump:disabled { opacity: 1; }
+.recap-timeline li {
+  position: relative;
+  padding: 7px 3px 0;
+  border-top: 1px solid #665547;
+  font-size: clamp(.56rem, 1.2vw, .69rem);
+  line-height: 1.2;
+}
+.recap-timeline li::before {
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: #e5b467;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .6s cubic-bezier(.17, .72, .24, 1);
+  content: "";
+}
+.recap-timeline li:is(.is-past, [aria-current])::before {
+  transform: scaleX(var(--prize-progress, 1));
+}
+.recap-timeline li[aria-current] {
+  color: #ffda92;
+  font-weight: 700;
+}
+@keyframes recap-camera-in {
+  from { transform: scale(1.16) translateX(3%); }
+  to { transform: scale(1.01); }
+}
+@keyframes recap-exposure {
+  from { opacity: 0; transform: scaleX(.24); }
+  42% { opacity: 1; }
+  to { opacity: .46; transform: none; }
+}
+@keyframes recap-crest-in {
+  from { opacity: 0; transform: scale(.58); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes recap-turn {
+  from { transform: rotate(-52deg); }
+  to { transform: none; }
+}
+@keyframes recap-engrave {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes recap-unfold {
+  from { opacity: 0; transform: scale(.05, .6); }
+  55% { opacity: 1; transform: scale(1.075, 1.13); }
+  to { transform: none; }
+}
+@keyframes recap-type-in {
+  from { opacity: 0; transform: translateY(24px); clip-path: inset(100% -12% -4%); }
+  to { opacity: 1; transform: none; clip-path: inset(-10% -12% -18%); }
+}
+@keyframes recap-glyph-in {
+  from { opacity: 0; transform: translateY(.52em) rotate(6deg); clip-path: inset(0 0 100%); }
+  to { opacity: 1; transform: none; clip-path: inset(0); }
+}
+@keyframes recap-shine {
+  from { background-position: 110% 0, center; }
+  to { background-position: -10% 0, center; }
+}
+@keyframes recap-caption-in {
+  from { opacity: 0; transform: translateY(-4px); letter-spacing: .1em; }
+  to { opacity: 1; transform: none; letter-spacing: .29em; }
+}
+@keyframes recap-opening-out {
+  to { opacity: 0; transform: scale(1.16); }
+}
+@media (max-width: 580px) {
+  .recap-conclusion :is(a, button) {
+    padding-inline: 5px;
+    font-size: clamp(.58rem, 3vw, .69rem);
+  }
+  .recap-timeline {
+    grid-template-columns: 1fr .72fr .72fr 1.5fr .98fr 1.14fr;
+    gap: 3px;
+    padding-inline: 8px;
+  }
+  .recap-jump { padding-inline: 0; gap: .25em; }
+  .recap-timeline li { padding-inline: 0; font-size: min(.68rem, 2.64vw); }
+  .recap-dialog.finale-dialog {
+    width: calc(100% - 12px);
+    max-height: calc(100dvh - 12px);
+  }
+  .recap-header {
+    gap: 4px;
+    min-height: 46px;
+    padding: 5px 10px;
+  }
+  .recap-header h2 span,
+  .recap-header .sound-toggle-label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    overflow: hidden;
+  }
+  .recap-stage {
+    min-height: min(590px, calc(100dvh - 114px));
+  }
+  .recap-frame {
+    inset: 6px;
+  }
+}
+@media (max-width: 360px) {
+  .recap-dialog .recap-controls :is(.btn, .sound-toggle) {
+    padding-inline: 5px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .recap-stage {
+    min-height: calc(100dvh - 112px);
+    padding-block: 9px;
+  }
+  .recap-heading {
+    gap: 4px;
+    margin-bottom: 7px;
+  }
+  .recap-heading h3 {
+    font-size: min(6dvh, 30px);
+  }
+  .recap-opening {
+    font-size: 15dvh;
+  }
+  .recap-caption {
+    margin-top: 1em;
+  }
+  .recap-header {
+    min-height: 44px;
+    padding-block: 4px;
+  }
+  .recap-timeline {
+    padding-block: 4px;
+  }
+  .recap-timeline li {
+    padding-top: 3px;
+  }
+  .recap-jump {
+    margin-block: -3px -4px;
+    padding-block: 3px 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recap-dialog * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .recap-stage::before,
+  .recap-stage::after,
+  .recap-stage *::before,
+  .recap-stage *::after,
+  .recap-timeline li::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

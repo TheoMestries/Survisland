@@ -12,7 +12,7 @@ export function startMusic(url) {
   const track = new Audio(url);
   track.volume = .65;
   musicTracks.add(track);
-  updateMusic();
+  updateToggles();
   let settleFinished;
   const finished = new Promise((resolve) => { settleFinished = resolve; });
   const onEnded = () => settleFinished(true);
@@ -33,6 +33,7 @@ export function startMusic(url) {
       track.removeAttribute("src");
       track.load();
       musicTracks.delete(track);
+      if (unsupported) updateToggles();
     },
   };
 }
@@ -50,26 +51,29 @@ try {
   // Sound controls still work when browser storage is unavailable.
 }
 
+function updateToggle(button) {
+  const unavailable = unsupported && !musicTracks.size;
+  button.setAttribute("aria-pressed", String(enabled && !unavailable));
+  button.setAttribute(
+    "aria-label",
+    unavailable
+      ? "Son indisponible dans ce navigateur"
+      : enabled
+        ? "Couper le son"
+        : "Activer le son",
+  );
+  button.title = button.getAttribute("aria-label");
+  button.querySelector(".sound-toggle-label").textContent = unavailable
+    ? "Son indisponible"
+    : enabled
+      ? "Son actif"
+      : "Son coupé";
+  button.disabled = unavailable;
+}
+
 function updateToggles() {
   updateMusic();
-  document.querySelectorAll(".sound-toggle").forEach((button) => {
-    button.setAttribute("aria-pressed", String(enabled && !unsupported));
-    button.setAttribute(
-      "aria-label",
-      unsupported
-        ? "Effets sonores indisponibles dans ce navigateur"
-        : enabled
-          ? "Couper les effets sonores"
-          : "Activer les effets sonores",
-    );
-    button.title = button.getAttribute("aria-label");
-    button.querySelector(".sound-toggle-label").textContent = unsupported
-      ? "Son indisponible"
-      : enabled
-        ? "Son actif"
-        : "Son coupé";
-    button.disabled = unsupported;
-  });
+  document.querySelectorAll(".sound-toggle").forEach(updateToggle);
 }
 
 function getContext() {
@@ -151,23 +155,13 @@ export function createSoundToggle() {
     if (enabled) playSound("select");
   });
   // Initialise before insertion as well, for dialogs created during playback.
-  button.setAttribute("aria-pressed", String(enabled && !unsupported));
-  button.setAttribute(
-    "aria-label",
-    unsupported
-      ? "Effets sonores indisponibles dans ce navigateur"
-      : enabled
-        ? "Couper les effets sonores"
-        : "Activer les effets sonores",
-  );
-  button.title = button.getAttribute("aria-label");
-  button.querySelector(".sound-toggle-label").textContent = unsupported
-    ? "Son indisponible"
-    : enabled
-      ? "Son actif"
-      : "Son coupé";
-  button.disabled = unsupported;
+  updateToggle(button);
   return button;
+}
+
+function stopOnAbort(voice, signal) {
+  signal?.addEventListener("abort", voice.stop, { once: true });
+  return () => signal?.removeEventListener("abort", voice.stop);
 }
 
 function tone(
@@ -178,6 +172,7 @@ function tone(
   amplitude,
   type = "sine",
   endFrequency,
+  signal,
 ) {
   if (voices.size >= 24) return;
   const oscillator = audio.createOscillator();
@@ -198,6 +193,7 @@ function tone(
   gain.connect(output);
   const voice = {
     stop() {
+      detachAbort();
       try {
         const now = audio.currentTime;
         gain.gain.cancelScheduledValues(now);
@@ -211,8 +207,10 @@ function tone(
       voices.delete(voice);
     },
   };
+  const detachAbort = stopOnAbort(voice, signal);
   voices.add(voice);
   oscillator.onended = () => {
+    detachAbort();
     oscillator.disconnect();
     gain.disconnect();
     voices.delete(voice);
@@ -231,6 +229,7 @@ function beeVoice(
     at = 0,
     amplitude = 0.22,
     flutter = 38,
+    signal,
   } = {},
 ) {
   if (voices.size >= 24) return () => {};
@@ -280,6 +279,7 @@ function beeVoice(
     stop() {
       if (stopped) return;
       stopped = true;
+      detachAbort();
       for (const oscillator of [carrier, wings]) {
         try {
           oscillator.stop();
@@ -294,6 +294,7 @@ function beeVoice(
       voices.delete(voice);
     },
   };
+  const detachAbort = stopOnAbort(voice, signal);
   voices.add(voice);
   carrier.onended = voice.stop;
   carrier.start(start);
@@ -303,7 +304,7 @@ function beeVoice(
   return voice.stop;
 }
 
-function wingSweep(audio, duration = 0.24, amplitude = 0.13, at = 0) {
+function wingSweep(audio, duration = 0.24, amplitude = 0.13, at = 0, signal) {
   if (voices.size >= 24) return;
   if (!wingNoise) {
     wingNoise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
@@ -330,6 +331,7 @@ function wingSweep(audio, duration = 0.24, amplitude = 0.13, at = 0) {
     stop() {
       if (stopped) return;
       stopped = true;
+      detachAbort();
       try {
         source.stop();
       } catch {
@@ -341,6 +343,7 @@ function wingSweep(audio, duration = 0.24, amplitude = 0.13, at = 0) {
       voices.delete(voice);
     },
   };
+  const detachAbort = stopOnAbort(voice, signal);
   voices.add(voice);
   source.onended = voice.stop;
   source.start(start);
@@ -349,7 +352,8 @@ function wingSweep(audio, duration = 0.24, amplitude = 0.13, at = 0) {
 
 /** Soft effects, played only after an interaction and while sound is enabled. */
 export function playSound(name = "click", options = {}) {
-  if (name === "none") return false;
+  const { signal } = options;
+  if (name === "none" || signal?.aborted) return false;
   const audio = getContext();
   if (!audio) return false;
   if (audio.state !== "running") {
@@ -399,6 +403,7 @@ export function playSound(name = "click", options = {}) {
       amplitude * volume,
       type,
       endFrequency ? endFrequency * pitch : undefined,
+      signal,
     );
   const bee = (
     frequency,
@@ -414,9 +419,10 @@ export function playSound(name = "click", options = {}) {
       amplitude: amplitude * volume,
       at,
       flutter: 34 + Math.random() * 9,
+      signal,
     });
   const wings = (duration = 0.24, amplitude = 0.1, at = 0) =>
-    wingSweep(audio, duration, amplitude * volume, at);
+    wingSweep(audio, duration, amplitude * volume, at, signal);
   switch (name) {
     case "navigation":
       bee(180, 0.28, 0.19, 235);
@@ -462,6 +468,76 @@ export function playSound(name = "click", options = {}) {
     case "flameOut":
       wings(.55, .06);
       note(70, .03, .5, .08, "sine", 40);
+      break;
+    case "awardStart":
+      // Keep the ceremony accents in D across categories.
+      wings(.76, .11);
+      note(146.83, 0, 1.15, .12, "sine", 73.42);
+      note(392, .17, 1.15, .065);
+      note(587.33, .3, .95, .052);
+      note(783.99, .43, .8, .032);
+      break;
+    case "awardRoll":
+      // A soft swell leaves the pulse to the continuous backing track.
+      wings(1.48, .075, .12);
+      note(220, .24, 1.4, .04);
+      note(440, .76, .9, .035);
+      break;
+    case "awardWin":
+      note(146.83, 0, .8, .19, "sine", 73.42);
+      wings(.82, .15);
+      for (const [i, frequency] of [293.66, 440, 587.33, 739.99, 880].entries()) {
+        note(frequency, .065 * i, 1.42, .09, i < 3 ? "triangle" : "sine");
+      }
+      note(1174.66, .47, 1.26, .055);
+      note(1760, .6, .92, .03);
+      break;
+    case "recapOpening":
+      note(110, 0, .9, .24, "sine", 55);
+      wings(.74, .22);
+      // The wings unfold, the title lands, then the light sweeps across it.
+      note(440, .32, .93, .085, "triangle");
+      note(659.25, .48, 1, .055);
+      note(146.83, .78, 1.65, .21, "sine", 73.42);
+      for (const frequency of [220, 293.66, 369.99, 440])
+        note(frequency, .84, 1.7, .07, "triangle");
+      wings(.85, .12, 1.4);
+      note(880, 1.66, 1.2, .055);
+      note(1174.66, 1.88, 1.12, .04);
+      break;
+    case "recapRumble":
+      note(82, 0, 0.62, 0.23, "sine", 52);
+      note(78, 0.29, 0.45, 0.17, "sine", 45);
+      note(156, 0.44, 0.49, 0.065, "triangle", 184);
+      wings(0.45, 0.16, 0.22);
+      break;
+    case "recapUnseal":
+      wings(.36, .12);
+      note(330, .07, .09, .055, "triangle", 165);
+      break;
+    case "recapBallot":
+      wings(0.18, 0.23);
+      note(145, 0, 0.24, 0.26, "sine", 58);
+      note(587, 0.025, 0.35, 0.12, "triangle", 516);
+      note(1175, 0.06, 0.32, 0.055);
+      break;
+    case "recapClinch":
+      note(97, 0, 0.65, 0.28, "sine", 46);
+      wings(0.65, 0.20);
+      note(293.66, 0.10, 0.55, 0.14, "triangle");
+      note(440, 0.25, 0.65, 0.10, "triangle");
+      note(587.33, 0.37, 0.58, 0.08);
+      break;
+    case "recapVictory":
+      note(104, 0, 0.72, 0.33, "sine", 43);
+      wings(0.86, 0.25);
+      bee(196, 0.72, 0.23, 392, 0.04);
+      for (const [index, frequency] of [293.66, 369.99, 440, 587.33].entries())
+        note(frequency, 0.07 + index * 0.12, 0.56, 0.19, "triangle");
+      for (const frequency of [146.83, 293.66, 369.99, 440, 587.33, 739.99])
+        note(frequency, 0.59, 2.12, 0.10, frequency < 200 ? "sine" : "triangle");
+      for (const [index, frequency] of [880, 1174.66, 1479.98, 1174.66, 880].entries())
+        note(frequency, 0.74 + index * 0.19, 1.12, 0.065);
       break;
     case "swapStart":
       wings(0.7, 0.18);

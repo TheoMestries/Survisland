@@ -1,3 +1,8 @@
+@import "season-recap.css?v=5669d2631b0d1b89";
+@import "recap-journey.css?v=5669d2631b0d1b89";
+@import "recap-verdict.css?v=5669d2631b0d1b89";
+@import "awards.css?v=5669d2631b0d1b89";
+
 [hidden] {
   display: none !important;
 }
@@ -477,6 +482,22 @@ button:disabled {
   position: sticky;
   top: 28px;
 }
+#episode-recap > .recap-launch,
+.episode-conclusion {
+  width: 100%;
+  margin-bottom: 12px;
+  justify-content: center;
+  text-align: center;
+}
+#episode-recap > .recap-launch {
+  gap: 10px;
+  padding-inline: 12px;
+}
+#episode-recap > .recap-launch::before {
+  content: "";
+  border-block: 6px solid transparent;
+  border-left: 10px solid currentColor;
+}
 .episode-list-heading {
   margin: 0 0 12px;
   font-size: 0.85rem;
@@ -741,7 +762,71 @@ h4 {
 .dialog-reason {
   margin: 0;
 }
-.finale-launch {
+.mt-torch { position: absolute; top: 162px; right: -30px; width: 26px; height: 108px; }
+.mt-torch-stem {
+  position: absolute;
+  left: 10px;
+  top: 6px;
+  width: 7px;
+  height: 98px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #32261c, #957451 45%, #3d2c1c);
+}
+.mt-torch-bowl {
+  position: absolute;
+  top: 0;
+  width: 26px;
+  height: 18px;
+  border-top: 2px solid #b79b69;
+  border-radius: 2px 2px 50% 50%;
+  background: linear-gradient(90deg, #42372c, #ab8a53, #42372c);
+}
+.mt-flame { position: absolute; width: 38px; height: 62px; left: -6px; bottom: 106px; transform-origin: 50% 100%; }
+.mt-flame-outer, .mt-flame-inner {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 80% 20% 50% 50% / 65% 35% 65% 35%;
+  background: linear-gradient(0deg, #e65a22, #ffb539 65%, #ffe89c);
+  box-shadow: 0 0 20px #ffae4066, 0 0 50px #f98e302b;
+  transform-origin: 50% 100%;
+  animation: mt-fire .55s ease-in-out infinite alternate;
+}
+.mt-flame-inner {
+  left: 26%;
+  width: 48%;
+  height: 65%;
+  background: linear-gradient(0deg, #fff9d2, #ffe089);
+  animation-delay: -.2s;
+}
+.mt-smoke { position: absolute; left: -10px; top: -25px; width: 46px; height: 46px; }
+.mt-smoke span {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #c4c9d233, transparent 65%);
+}
+.mt-tribute:is([data-state="extinguishing"], [data-state="extinguished"]) .mt-smoke span {
+  animation: mt-smoke 1.2s ease-out both;
+}
+.mt-tribute .mt-smoke span:nth-child(2) { animation-delay: .15s; }
+.mt-tribute .mt-smoke span:nth-child(3) { animation-delay: .3s; }
+@keyframes mt-fire {
+  from { transform: scale(.9, 1) rotate(-6deg); }
+  to { transform: scale(1.05, .91) rotate(5deg); }
+}
+@keyframes mt-smoke {
+  0% { opacity: 0; transform: translate(0, 0) scale(.4); }
+  25% { opacity: .8; }
+  100% { opacity: 0; transform: translate(15px, -78px) scale(1.8); }
+}
+.finale-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: 20px;
 }
 body:has(.finale-dialog[open]) {
@@ -806,7 +891,7 @@ body:has(.finale-dialog[open]) {
   inset: 0;
   z-index: -1;
   background:
-    url("assets/images/honeycomb.svg?v=9dd54c4ffb21a86f") center / 72px auto;
+    url("assets/images/honeycomb.svg?v=5669d2631b0d1b89") center / 72px auto;
   mask-image: radial-gradient(ellipse at center, transparent 18%, #000 68%);
 }
 .finale-camp {
@@ -888,7 +973,7 @@ body:has(.finale-dialog[open]) {
   position: absolute;
   width: clamp(27px, 5vw, 53px);
   aspect-ratio: 4 / 3;
-  background: url("assets/images/bee.svg?v=9dd54c4ffb21a86f") center / contain no-repeat;
+  background: url("assets/images/bee.svg?v=5669d2631b0d1b89") center / contain no-repeat;
   filter: drop-shadow(0 0 6px #ffc85766);
   animation: finale-bee 2.4s ease-in-out infinite alternate;
 }
