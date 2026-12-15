@@ -1,0 +1,791 @@
+/* The roster stays in one plane so the portraits can cross team boundaries. */
+.recap-cast {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(8px, 1.15vw, 18px);
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  transition: opacity .25s ease;
+}
+
+.recap-cast.is-entering .recap-team {
+  animation: recap-lineup .68s calc(.14s + var(--i) * 115ms) var(--recap-ease) backwards;
+}
+
+.recap-cast.is-entering .recap-team-list {
+  animation: recap-type-in .66s calc(.27s + var(--i) * 115ms) var(--recap-ease) backwards;
+}
+
+@keyframes recap-lineup {
+  from { opacity: 0; transform: translateY(36px) scale(.93); }
+  to { opacity: 1; transform: none; }
+}
+
+.recap-cast[data-team-count="3"] {
+  max-width: 1010px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.recap-cast[data-team-count="2"] {
+  max-width: 730px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.recap-cast[data-team-count="1"] {
+  max-width: 830px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.recap-team {
+  --team-line: color-mix(in srgb, var(--team-color) 55%, #1c2328);
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 235px;
+  flex-direction: column;
+  padding: clamp(8px, 1.35vw, 18px);
+  text-align: left;
+}
+
+.recap-team::before,
+.recap-team::after {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+}
+
+.recap-team::before {
+  inset: 0;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  background:
+    linear-gradient(135deg, #0b0b0e 9px, transparent 10px 87%, #110c0a 98%),
+    radial-gradient(ellipse at 5% 0, color-mix(in srgb, var(--team-color) 21%, transparent), transparent 70%),
+    repeating-linear-gradient(135deg, #fff5dc0a 0 1px, transparent 1px 5px),
+    #111010e3;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--team-line) 58%, transparent);
+  transition: background-color .38s, box-shadow .38s;
+}
+
+.recap-team::after {
+  inset: 0 14px auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--team-color) 0 28%, color-mix(in srgb, var(--team-line) 45%, transparent) 64%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--team-color) 43%, transparent);
+}
+
+.recap-team-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.recap-team h4 {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  margin: 0;
+  color: var(--team-color);
+  font: 760 clamp(.66rem, 1.4vw, 1.1rem)/1.1 var(--recap-display, "Space Grotesk"), sans-serif;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.recap-team h4::before {
+  width: .56em;
+  flex: none;
+  aspect-ratio: 1;
+  background: currentColor;
+  box-shadow: 0 0 9px currentColor;
+  content: "";
+  rotate: 45deg;
+}
+
+.recap-team-count {
+  flex: none;
+  color: #e2d6c6;
+  font: 600 clamp(.56rem, 1vw, .69rem)/1.1 var(--recap-mono, ui-monospace), monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.recap-team-list,
+.recap-departures {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recap-team-list {
+  flex: 1;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: clamp(5px, .7vw, 10px);
+  margin-top: clamp(8px, 1.1vw, 14px);
+  padding-block: clamp(9px, 1.5vw, 19px) 4px;
+  border-top: 1px solid color-mix(in srgb, var(--team-line) 62%, transparent);
+}
+
+.recap-player {
+  position: relative;
+  display: grid;
+  width: min(88px, calc((100% - 20px) / 3));
+  min-width: 0;
+  gap: 4px;
+  text-align: center;
+}
+
+.recap-player .recap-portrait {
+  border: 1px solid var(--team-line);
+  border-radius: 0;
+  box-shadow: 0 4px 11px #000b;
+  background-color: #121010;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
+}
+
+.recap-player .recap-name {
+  overflow: hidden;
+  color: #eeece4;
+  font-size: clamp(.52rem, .92vw, .75rem);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recap-cast[data-team-count="1"] .recap-team {
+  padding-inline: clamp(14px, 4vw, 53px);
+}
+
+.recap-cast[data-team-count="1"] .recap-team::before {
+  background-color: #210f0ee6;
+}
+
+.recap-cast[data-team-count="1"] :is(.recap-team-heading, .recap-team-list) {
+  max-width: 655px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.recap-cast[data-team-count="1"] .recap-team-list {
+  gap: clamp(6px, 1.2vw, 15px);
+}
+
+.recap-cast[data-team-count="1"] .recap-player {
+  width: min(94px, calc((100% - 75px) / 6));
+}
+
+.recap-transit {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.recap-transition-field {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  transition: opacity .32s ease;
+}
+
+.recap-transit[data-phase="land"] .recap-transition-field {
+  animation: recap-transit-land .87s ease-out both;
+}
+
+.recap-stage:is([data-transition-step="travel"], [data-transition-step="arrival"]) .recap-player {
+  z-index: 1;
+}
+
+.recap-stage[data-transition="merge"]:is([data-transition-step="travel"], [data-transition-step="reveal"]) :is(.recap-heading, .recap-cast) {
+  visibility: hidden;
+}
+
+.recap-transition--merge[data-phase="land"] .recap-transition-field,
+.recap-stage[data-transition="merge"][data-transition-step="arrival"] .recap-transition-field {
+  opacity: 0;
+  animation: none;
+}
+
+.recap-stage[data-transition-step="land"] .recap-team::after {
+  animation: recap-team-strike .65s ease-out both;
+}
+
+.recap-transit-bee {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  width: clamp(24px, 4vw, 52px);
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+
+.recap-merge-ray {
+  position: absolute;
+  inset: -30%;
+  background:
+    linear-gradient(0deg, transparent 48.5%, #ff8b6677 49.5%, #ffd8afac 50%, #ee4b225e 50.5%, transparent 51.5%),
+    radial-gradient(ellipse, #eb513f8e, #731a2335 23%, transparent 52%);
+  transform: scale(.45);
+  opacity: .5;
+  transition: transform .68s cubic-bezier(.14,.75,.2,1), opacity .42s ease;
+}
+
+.recap-transit:is([data-phase="travel"], [data-phase="land"]) .recap-merge-ray {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.recap-merge-wordmark {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  width: min(86%, 520px);
+  height: clamp(46px, 12vw, 109px);
+  transform: translate(-50%, -50%);
+}
+
+.recap-merge-tile {
+  position: absolute;
+  top: 0;
+  width: calc(100% / 6);
+  height: 100%;
+}
+
+.recap-merge-face {
+  position: absolute;
+  inset: 3px;
+  display: grid;
+  place-items: center;
+  color: #ffe19a;
+  border: 1px solid #e8af659a;
+  background: linear-gradient(155deg, #422c1ae8, #130e0af5 74%);
+  box-shadow: inset 0 -3px #be843e49;
+  font: 800 clamp(1.48rem, 7.3vw, 4.7rem)/1 var(--recap-display);
+  text-shadow: 0 0 15px #e5a84e5e;
+  animation: recap-transit-face .53s var(--delay) cubic-bezier(.19,.7,.28,1) both;
+}
+
+.recap-merge-tile .recap-transit-bee {
+  top: -11%;
+  width: clamp(18px, 3.8vw, 40px);
+  opacity: 0;
+  transition: opacity .23s ease;
+}
+
+.recap-transit[data-phase="travel"] .recap-merge-tile .recap-transit-bee {
+  opacity: 1;
+}
+
+.recap-transit:is([data-phase="reveal"], [data-phase="land"]) .recap-merge-face {
+  color: #fff2c9;
+  border-color: #ff916b;
+  background: linear-gradient(156deg, #a1332df9, #2d1014 91%);
+  box-shadow: 0 0 17px #f767475b;
+  animation: recap-transit-face-land .55s cubic-bezier(.17,.72,.2,1) both;
+}
+
+@keyframes recap-transit-land {
+  0%, 62% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes recap-transit-face {
+  from { transform: translateY(28%) scale(.76); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes recap-transit-face-land {
+  0%, 100% { transform: none; }
+  47% { transform: translateY(-5%) scale(1.06); }
+}
+
+@keyframes recap-team-strike {
+  from { opacity: .45; }
+  45% { opacity: 1; }
+  to { opacity: .75; }
+}
+
+.recap-stage[data-act="council"] :is(.recap-heading, .recap-cast) {
+  opacity: 0;
+}
+
+.recap-stage .recap-council {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  isolation: isolate;
+  display: grid;
+  grid-template-areas: "state" "departures";
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: center;
+  justify-items: center;
+  gap: clamp(15px, 4dvh, 36px);
+  padding: clamp(22px, 4vh, 49px) clamp(18px, 8vw, 112px) clamp(16px, 3vh, 34px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 51% 47%, #2d211b42 5%, #100c0cb9 57%, #080708f5 95%);
+  animation: recap-council-exposure .4s cubic-bezier(.14, .7, .24, 1) both;
+}
+
+.recap-stage .recap-council[data-state="leaving"] {
+  animation: recap-council-out .3s ease-in both;
+}
+
+.recap-council:not([data-state="lit"])::before {
+  opacity: .12;
+}
+
+.recap-council::before,
+.recap-council::after {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+}
+
+.recap-council::before {
+  inset: 0;
+  background: radial-gradient(ellipse at 54% 60%, #d8612c5e, #93634122 22%, transparent 61%);
+  transition: opacity .72s ease;
+}
+
+.recap-council::after {
+  inset: clamp(14px, 2.5vh, 28px) clamp(13px, 3vw, 40px);
+  border: 1px solid #f1b27348;
+  clip-path: polygon(0 0, 11% 0, 11% 1%, 89% 1%, 89% 0, 100% 0, 100% 100%, 89% 100%, 89% 99%, 11% 99%, 11% 100%, 0 100%);
+}
+
+.recap-council-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .72em;
+  min-width: 0;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.recap-council-state {
+  grid-area: state;
+  color: #ffd9a1;
+  font: 720 clamp(.64rem, 1.65vw, .95rem)/1.2 var(--recap-display, "Space Grotesk"), sans-serif;
+  letter-spacing: .28em;
+  transition: color .45s ease, text-shadow .45s ease;
+}
+
+.recap-council-state::before,
+.recap-council-state::after {
+  width: clamp(14px, 3.2vw, 49px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c99257);
+  content: "";
+}
+
+.recap-council-state::after {
+  rotate: 180deg;
+}
+
+.recap-departures {
+  grid-area: departures;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(42px, 10vw, 139px);
+  width: 100%;
+  min-height: 0;
+  padding-inline: 8px clamp(27px, 7vw, 99px);
+}
+
+.recap-departure {
+  --portrait-cut: 14px;
+  display: grid;
+  justify-items: center;
+  width: min(34vw, 33dvh, 287px);
+  min-width: 0;
+  gap: clamp(9px, 2.25vh, 24px);
+  animation: recap-torch-approach .6s calc(var(--i) * 95ms) var(--recap-ease) both;
+}
+
+.recap-departures:is([data-count="3"], [data-count="4"]) {
+  --council-columns: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--council-columns), minmax(0, 1fr));
+  align-content: center;
+  justify-items: center;
+  gap: clamp(14px, 4vw, 52px);
+  max-width: 930px;
+  padding-inline: 5px clamp(19px, 4vw, 60px);
+}
+
+.recap-departures[data-count="4"] {
+  --council-columns: 4;
+}
+
+.recap-departures:is([data-count="3"], [data-count="4"]) .recap-departure {
+  width: min(100%, 27dvh, 185px);
+  gap: 7px;
+}
+
+.recap-departures:is([data-count="3"], [data-count="4"]) .recap-name {
+  max-width: 100%;
+  font-size: clamp(.74rem, 2.25vw, 1.44rem);
+}
+
+.recap-departures:is([data-count="3"], [data-count="4"]) .mt-torch {
+  top: 46%;
+  right: -24px;
+  transform: scale(.74);
+}
+
+.recap-departure-frame {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 100%;
+  padding: clamp(4px, .8vw, 9px);
+}
+
+.recap-departure-frame::before,
+.recap-departure-frame::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+}
+
+.recap-departure-frame::before {
+  inset: -14%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--team-color) 31%, #e86a2a), transparent 68%);
+  opacity: .48;
+  transition: opacity .72s ease;
+}
+
+.recap-departure-frame::after {
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--team-color) 71%, #aba196);
+  background: linear-gradient(143deg, #eab27935, #0c0a0a 22% 78%, #8e542345);
+  clip-path: polygon(0 0, calc(100% - var(--portrait-cut)) 0, 100% var(--portrait-cut), 100% 100%, var(--portrait-cut) 100%, 0 calc(100% - var(--portrait-cut)));
+  transition: filter .65s ease;
+}
+
+.recap-departure .recap-portrait {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - var(--portrait-cut)) 0, 100% var(--portrait-cut), 100% 100%, var(--portrait-cut) 100%, 0 calc(100% - var(--portrait-cut)));
+  filter: saturate(.88) brightness(.98);
+  transition: filter .64s cubic-bezier(.2, .79, .29, 1);
+}
+
+.recap-departure .recap-name {
+  justify-self: center;
+  width: max-content;
+  max-width: min(45vw, 349px);
+  color: #fcdfb6;
+  font: 700 clamp(1.13rem, 3.5vw, 2.75rem)/.97 var(--recap-display, "Space Grotesk"), sans-serif;
+  letter-spacing: -.03em;
+  text-align: center;
+  text-shadow: 0 8px 19px #000;
+  transition: color .56s ease, opacity .56s ease;
+  animation: recap-type-in .56s calc(.14s + var(--i) * 95ms) var(--recap-ease) backwards;
+}
+
+.recap-departure .recap-name::after {
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin-top: .42em;
+  background: linear-gradient(90deg, transparent, var(--team-color), transparent);
+  transition: transform .6s ease-in;
+  content: "";
+}
+
+.recap-departure[data-state="extinguishing"] .recap-name::after {
+  transform: scaleX(0);
+}
+
+.recap-departure .mt-torch {
+  top: 43%;
+  right: clamp(-54px, -4vw, -26px);
+  transform: scale(1.18);
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 10px 13px #060504);
+}
+
+.recap-departure .mt-torch-stem {
+  border-radius: 0 0 3px 3px;
+  background:
+    repeating-linear-gradient(8deg, #150e0b42 0 1px, transparent 1px 5px),
+    linear-gradient(90deg, #291a13, #aa7041 49%, #43251a);
+}
+
+.recap-departure .mt-torch-bowl {
+  border-top-color: #eac28a;
+  background: linear-gradient(90deg, #3c2219, #be7746 45%, #6f4129 69%, #352118);
+}
+
+.recap-departure .mt-flame {
+  filter: drop-shadow(0 0 16px #f68022) drop-shadow(0 0 42px #f17e25c9);
+  transition: transform .48s cubic-bezier(.42, .05, .69, .93), opacity .36s ease .09s;
+}
+
+.recap-departure[data-state="extinguishing"] .recap-name {
+  color: #c1b6b0;
+}
+
+.recap-departure[data-state="extinguishing"] .recap-departure-frame::before {
+  opacity: .04;
+}
+
+.recap-departure[data-state="extinguishing"] :is(.recap-portrait, .recap-departure-frame::after) {
+  filter: grayscale(1) brightness(.39) contrast(1.12);
+}
+
+.recap-departure[data-state="extinguishing"] .mt-flame {
+  transform: scale(.27, .03);
+  opacity: 0;
+}
+
+.recap-council .recap-departure:not([data-state="extinguishing"]) .mt-smoke span {
+  animation: none;
+}
+
+@keyframes recap-council-exposure {
+  from { clip-path: inset(14% 0); opacity: 0; }
+  to { clip-path: inset(0); opacity: 1; }
+}
+
+@keyframes recap-torch-approach {
+  from { transform: perspective(750px) rotateY(-27deg) translateY(24px) scale(.84); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes recap-council-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(.95); }
+}
+
+/* Keep the campfire and all four groups in the shot throughout the roll call. */
+.recap-stage .finale-cast {
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas:
+    "left finalists right"
+    "left camp right"
+    "left jury right";
+  grid-template-rows: auto min(14dvh, 142px) auto;
+  gap: min(2dvh, 17px) 2vw;
+  padding: 2px min(4vw, 48px);
+  overflow: visible;
+  background: radial-gradient(ellipse at 50% 45%, #dc702442, transparent 65%);
+  animation: recap-council-exposure .52s var(--recap-ease) backwards;
+}
+
+.recap-stage .finale-cast[data-state="leaving"] > :not(.finale-group--finalists),
+.recap-stage:has(.finale-cast[data-state="leaving"]) .recap-heading {
+  animation: recap-vote-out .4s ease-in both;
+}
+
+.recap-stage[data-act="finale-cast"] {
+  --recap-grade: radial-gradient(ellipse at 50% 44%, #24150991, #0b0806eb 77%);
+}
+
+.recap-stage .finale-cast::before {
+  opacity: .46;
+  mask-image: radial-gradient(ellipse, #000 20%, transparent 75%);
+}
+
+.recap-stage .finale-portraits {
+  gap: min(1.7dvh, 15px) min(1.6vw, 16px);
+  font-family: var(--recap-display);
+}
+
+.recap-stage .finale-group--finalists {
+  --portrait-size: min(14vw, 12dvh, 102px);
+  --finale-color: #ffcd75;
+}
+
+.recap-stage .finale-group--jury {
+  --portrait-size: min(10vw, 9dvh, 78px);
+  display: grid;
+  grid-template-columns: repeat(5, var(--portrait-size));
+}
+
+.recap-stage .finale-wing {
+  --portrait-size: min(10vw, 8.7dvh, 70px);
+  flex-direction: column;
+  align-self: center;
+}
+
+.recap-stage .finale-card {
+  font-size: clamp(.55rem, 1.65vw, .75rem);
+}
+
+.recap-stage .finale-frame {
+  border-radius: 2px;
+}
+
+.recap-stage .finale-wing--left { --frame-turn: -6deg; }
+.recap-stage .finale-wing--right { --frame-turn: 6deg; }
+
+@media (max-width: 770px) {
+  .recap-cast {
+    max-width: 540px;
+  }
+
+  .recap-cast:is([data-team-count="4"], [data-team-count="3"]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .recap-team {
+    min-height: 0;
+  }
+
+  .recap-player {
+    width: min(66px, calc((100% - 10px) / 3));
+  }
+
+  .recap-cast[data-team-count="1"] .recap-player {
+    width: min(75px, calc((100% - 28px) / 4));
+  }
+
+  .recap-departures {
+    gap: clamp(28px, 9vw, 68px);
+    padding-inline: 1px clamp(22px, 4.5vw, 42px);
+  }
+
+  .recap-departure .mt-torch {
+    top: 52%;
+    right: -24px;
+    transform: scale(.74);
+  }
+}
+
+@media (max-width: 480px) {
+  .recap-team-count {
+    font-size: .56rem;
+  }
+
+  .recap-player {
+    gap: 3px;
+  }
+
+  .recap-team h4 {
+    letter-spacing: .10em;
+  }
+
+  .recap-cast[data-team-count="3"] .recap-team:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .recap-cast[data-team-count="3"] .recap-team:last-child .recap-player {
+    width: min(62px, calc((100% - 29px) / 6));
+  }
+
+  .recap-departure {
+    width: min(53vw, 31dvh, 204px);
+  }
+
+  .recap-departure:has(+ .recap-departure),
+  .recap-departure + .recap-departure {
+    width: min(33vw, 182px);
+  }
+
+  .recap-departure .mt-torch {
+    right: -21px;
+    transform: scale(.62);
+  }
+
+  .recap-departures:is([data-count="3"], [data-count="4"]) {
+    --council-columns: 2;
+    gap: clamp(18px, 5vh, 42px) 25px;
+  }
+
+  .recap-departures[data-count="3"] .recap-departure:last-child {
+    grid-column: 1 / -1;
+    width: min(44%, 135px);
+  }
+
+  .recap-departures:is([data-count="3"], [data-count="4"]) .mt-torch {
+    right: -20px;
+    transform: scale(.52);
+  }
+}
+
+@media (max-height: 620px) and (orientation: landscape) {
+  .recap-cast {
+    margin-top: 0;
+  }
+
+  .recap-cast:is([data-team-count="4"], [data-team-count="3"]) {
+    max-width: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .recap-cast[data-team-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .recap-team {
+    min-height: 0;
+    padding: 7px;
+  }
+
+  .recap-team-list {
+    margin-top: 5px;
+    padding-top: 5px;
+    gap: 5px;
+  }
+
+  .recap-player {
+    width: min(54px, 12dvh, calc((100% - 11px) / 3));
+  }
+
+  .recap-cast[data-team-count="1"] .recap-player {
+    width: min(57px, 12dvh, calc((100% - 75px) / 6));
+  }
+
+  .recap-departure .mt-torch {
+    top: 54%;
+    transform: scale(.64);
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .recap-stage .finale-cast {
+    padding-block: 0;
+    grid-template-rows: auto 14dvh auto;
+  }
+
+  .recap-stage .finale-card > span:last-child {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .recap-stage .finale-fire { width: 16dvh; }
+  .recap-stage .finale-bee { width: 8dvh; }
+  .recap-stage .finale-card { gap: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recap-transit {
+    display: none;
+  }
+
+  .recap-council,
+  .recap-council *,
+  .recap-council::before,
+  .recap-council *::before,
+  .recap-council *::after,
+  .recap-cast,
+  .recap-team::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

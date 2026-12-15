@@ -20,16 +20,24 @@ export function createSwapParticles(canvas, options = {}) {
     y: Number.isFinite(options.center?.y) ? options.center.y : height / 2,
   };
   const compact = width < 500;
-  const density = compact ? 72 : 136;
-  const sparkLimit = compact ? 110 : 220;
-  const ratio = clamp(window.devicePixelRatio || 1, 1, 2);
+  const recap = options.preset === "recap";
+  const density = recap ? (compact ? 30 : 56) : (compact ? 72 : 136);
+  const sparkLimit = recap ? (compact ? 60 : 100) : (compact ? 110 : 220);
+  const trailLimit = recap ? (compact ? 5 : 10) : (compact ? 9 : 18);
+  const deviceRatio = window.devicePixelRatio || 1;
+  // Soft glows stay legible on a lower resolution canvas. Keep the wide recap
+  // stage affordable when it shares the compositor with timed portrait moves.
+  const ratio = recap
+    ? Math.min(deviceRatio, 1, Math.sqrt(760_000 / (width * height)))
+    : clamp(deviceRatio, 1, 2);
+  const frameInterval = recap ? 1000 / 30 : 0;
   const orbitWidth = Math.min(width * 0.19, 155);
   const orbitHeight = Math.min(height * 0.1, 65);
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
   canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
 
   const particles = Array.from({ length: density }, () => ({
     x: Math.random() * width,
@@ -73,35 +81,39 @@ export function createSwapParticles(canvas, options = {}) {
 
   function drawDot(x, y, radius, alpha, sprite = honeyGlow) {
     if (!sprite || alpha <= 0) return;
-    context.globalAlpha = clamp(alpha, 0, 1);
     const extent = radius * 5;
-    context.drawImage(sprite, x - extent / 2, y - extent / 2, extent, extent);
+    const left = x - extent / 2;
+    const top = y - extent / 2;
+    if (left > width || top > height || left + extent < 0 || top + extent < 0) return;
+    context.globalAlpha = clamp(alpha, 0, 1);
+    context.drawImage(sprite, left, top, extent, extent);
   }
 
   function animateParticles(delta) {
     const seconds = delta / 1000;
-    const motion = mode === "vortex" ? 2.6 : mode === "gather" ? 1.6 : 0.6;
-    const settle = 1 - Math.exp(-seconds * (mode === "gather" ? 2.9 : 1.7));
     const age = modeAge / 1000;
+    const gathering = mode === "gather";
+    const orbiting = gathering || mode === "vortex";
+    const motion = orbiting ? (gathering ? 1.6 : 2.6) : 0.6;
+    const settle = 1 - Math.exp(-seconds * (gathering ? 2.9 : 1.7));
+    const expansion = Math.min(age * 0.16, 0.85);
     for (const particle of particles) {
       particle.angle += seconds * particle.speed * motion;
       let targetX;
       let targetY;
       let opacity;
 
-      if (mode === "gather" || mode === "vortex") {
-        const gathering =
-          mode === "vortex"
-            ? 1
-            : clamp((modeAge - particle.delay) / 1400, 0, 1);
-        const spread = 1 - gathering;
+      if (orbiting) {
+        const progress = gathering
+          ? clamp((modeAge - particle.delay) / 1400, 0, 1)
+          : 1;
+        const spread = 1 - progress;
         const rx = orbitWidth * particle.orbit + spread * width * 0.55;
         const ry = orbitHeight * particle.orbit + spread * height * 0.46;
         targetX = center.x + Math.cos(particle.angle) * rx;
         targetY = center.y + Math.sin(particle.angle) * ry;
-        opacity = particle.light * (0.65 + gathering * 0.3);
+        opacity = particle.light * (0.65 + progress * 0.3);
       } else if (mode === "reveal") {
-        const expansion = Math.min(age * 0.16, 0.85);
         targetX =
           center.x + Math.cos(particle.angle) * width * (0.16 + expansion);
         targetY =
@@ -133,7 +145,7 @@ export function createSwapParticles(canvas, options = {}) {
       particle.y += (targetY - particle.y) * settle;
       const flicker = 0.82 + Math.sin(clock / 900 + particle.seed) * 0.18;
 
-      if (mode === "gather" || mode === "vortex") {
+      if (orbiting && !recap) {
         context.globalAlpha = opacity * 0.26;
         context.strokeStyle = HONEY;
         context.lineWidth = particle.size * 0.6;
@@ -163,13 +175,15 @@ export function createSwapParticles(canvas, options = {}) {
       spark.vx *= drag;
       spark.vy = spark.vy * drag + seconds * 32;
       const opacity = Math.pow(1 - spark.age / spark.life, 1.5);
-      context.globalAlpha = opacity * 0.55;
-      context.strokeStyle = spark.color;
-      context.lineWidth = spark.size * 0.6;
-      context.beginPath();
-      context.moveTo(previousX, previousY);
-      context.lineTo(spark.x, spark.y);
-      context.stroke();
+      if (!recap || opacity > 0.4) {
+        context.globalAlpha = opacity * 0.55;
+        context.strokeStyle = spark.color;
+        context.lineWidth = spark.size * 0.6;
+        context.beginPath();
+        context.moveTo(previousX, previousY);
+        context.lineTo(spark.x, spark.y);
+        context.stroke();
+      }
       drawDot(spark.x, spark.y, spark.size, opacity, spark.sprite);
     }
   }
@@ -187,13 +201,16 @@ export function createSwapParticles(canvas, options = {}) {
       context.lineCap = "round";
       context.lineJoin = "round";
       context.beginPath();
-      effect.points.forEach((point, pointIndex) => {
-        if (pointIndex === 0) context.moveTo(point.x, point.y);
-        else context.lineTo(point.x, point.y);
-      });
-      context.globalAlpha = opacity * 0.08;
-      context.lineWidth = 10;
-      context.stroke();
+      context.moveTo(effect.points[0].x, effect.points[0].y);
+      for (let pointIndex = 1; pointIndex < effect.points.length; pointIndex++) {
+        const point = effect.points[pointIndex];
+        context.lineTo(point.x, point.y);
+      }
+      if (!recap) {
+        context.globalAlpha = opacity * 0.08;
+        context.lineWidth = 10;
+        context.stroke();
+      }
       context.globalAlpha = opacity * 0.22;
       context.lineWidth = 3;
       context.stroke();
@@ -206,7 +223,13 @@ export function createSwapParticles(canvas, options = {}) {
   function tick(timestamp) {
     frame = 0;
     if (destroyed || document.hidden) return;
-    const delta = lastFrame ? clamp(timestamp - lastFrame, 0, 40) : 16;
+    const elapsed = timestamp - lastFrame;
+    // Let CSS and Web Animations keep their normal display cadence.
+    if (lastFrame && elapsed + 1 < frameInterval) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    const delta = lastFrame ? clamp(elapsed, 0, recap ? 65 : 40) : 16;
     lastFrame = timestamp;
     clock += delta;
     modeAge += delta;
@@ -229,7 +252,8 @@ export function createSwapParticles(canvas, options = {}) {
 
   function burst(x, y, color = HONEY, count = compact ? 18 : 30) {
     if (destroyed || !Number.isFinite(x) || !Number.isFinite(y)) return;
-    const total = clamp(Math.round(Number(count) || 0), 0, sparkLimit);
+    const requested = Number(count) || 0;
+    const total = clamp(Math.round(recap ? requested * 0.68 : requested), 0, sparkLimit);
     const sprite = glow(color);
     for (let index = 0; index < total; index += 1) {
       const angle = (index / Math.max(1, total)) * TAU + Math.random() * 0.35;
@@ -258,8 +282,7 @@ export function createSwapParticles(canvas, options = {}) {
       .map(({ x, y }) => ({ x, y }));
     if (usablePoints.length < 2) return;
     trails.push({ points: usablePoints, color, age: 0, life: 550 });
-    const limit = compact ? 9 : 18;
-    if (trails.length > limit) trails.splice(0, trails.length - limit);
+    if (trails.length > trailLimit) trails.splice(0, trails.length - trailLimit);
   }
 
   document.addEventListener("visibilitychange", visibilityChanged);

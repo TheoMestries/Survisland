@@ -1,7 +1,7 @@
-import { playSound } from "./site-audio.js?v=9dd54c4ffb21a86f";
+import { playSound } from "./site-audio.js?v=401b3dc9462429db";
 
 // Historical departure order and teams, independent of later swaps and jury status.
-const departures = [
+export const preMergeDepartures = [
   { id: "sheep", team: "bumbar" },
   { id: "fusoya", team: "hornet" },
   { id: "templik", team: "bumbar", name: "Templik / Avelic" },
@@ -19,6 +19,17 @@ function node(tag, className, text) {
   return element;
 }
 
+export function createTorch() {
+  const torch = node("div", "mt-torch");
+  torch.setAttribute("aria-hidden", "true");
+  const flame = node("div", "mt-flame");
+  flame.append(node("span", "mt-flame-outer"), node("span", "mt-flame-inner"));
+  const smoke = node("div", "mt-smoke");
+  smoke.append(node("span", ""), node("span", ""), node("span", ""));
+  torch.append(node("div", "mt-torch-stem"), node("div", "mt-torch-bowl"), flame, smoke);
+  return torch;
+}
+
 // All waits and animations belong to the parent sequence, including cancellation.
 export async function playMergeTribute(stage, { players, teams, animate, wait, isActive }) {
   const tribute = node("div", "mt-tribute");
@@ -30,15 +41,11 @@ export async function playMergeTribute(stage, { players, teams, animate, wait, i
   portrait.draggable = false;
   const name = node("strong", "mt-name");
   const teamName = node("span", "mt-team");
-  const torch = node("div", "mt-torch");
-  const flame = node("div", "mt-flame");
-  flame.append(node("span", "mt-flame-outer"), node("span", "mt-flame-inner"));
-  const smoke = node("div", "mt-smoke");
-  smoke.append(node("span", ""), node("span", ""), node("span", ""));
-  torch.append(node("div", "mt-torch-stem"), node("div", "mt-torch-bowl"), flame, smoke);
+  const torch = createTorch();
+  const flame = torch.querySelector(".mt-flame");
   hero.append(portrait, name, teamName, torch);
   const memories = node("div", "mt-memories");
-  const entries = departures.map((departure) => {
+  const entries = preMergeDepartures.map((departure) => {
     const player = players.find((player) => player.id === departure.id);
     const team = teams.find((team) => team.id === departure.team);
     const memory = node("div", "mt-memory");

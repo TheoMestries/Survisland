@@ -1,12 +1,30 @@
-import { el, renderEpisode } from "./episode-view.js?v=9dd54c4ffb21a86f";
-import { createRosterSwap } from "./roster-swap.js?v=9dd54c4ffb21a86f";
+import { el, renderEpisode } from "./episode-view.js?v=401b3dc9462429db";
+import { createRosterSwap } from "./roster-swap.js?v=401b3dc9462429db";
+import { addFinalePreview } from "./finale-scene.js?v=401b3dc9462429db";
+import { seasonRecapSeenKey } from "./season-recap.js?v=401b3dc9462429db";
+
+const conclusion = document.querySelector("#episode-conclusion");
+document.addEventListener(seasonRecapSeenKey, () => { conclusion.hidden = false; });
+try {
+  conclusion.hidden = localStorage.getItem(seasonRecapSeenKey) !== "yes";
+} catch {
+  // The recap can still reveal the link during this visit.
+}
+
 const roster = createRosterSwap(document.querySelector("#season-roster"));
 roster.update();
 const status = document.querySelector("#viewer-status");
+let episodeHistory = [];
+if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) {
+  const actions = el("div", "finale-actions");
+  status.before(actions);
+  addFinalePreview(actions, () => episodeHistory);
+}
 try {
   const response = await fetch("api.php?action=public", { cache: "no-store" });
   if (!response.ok) throw new Error();
   const { episodes } = await response.json();
+  episodeHistory = episodes;
   if (!episodes.length) {
     status.className = "empty-state";
     status.textContent =
@@ -39,7 +57,7 @@ try {
         else link.removeAttribute("aria-current");
       });
       roster.update(episode);
-      renderEpisode(document.querySelector("#episode-view"), episode, { autoplayFinale: true });
+      renderEpisode(document.querySelector("#episode-view"), episode, { episodeHistory });
     }
     window.addEventListener("hashchange", show);
     show();

@@ -1,0 +1,1023 @@
+/* The jury chamber and podium share the same contestants. Only the composition changes. */
+.recap-stage:is([data-act="vote"], [data-act="verdict"], [data-result="winner"]) {
+  --vote-metal: #dfab64;
+  --vote-ivory: #fff0cf;
+  --vote-ink: #251509;
+  --vote-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  --vote-display: "Space Grotesk", "Arial Narrow", sans-serif;
+}
+
+.recap-stage:is([data-act="vote"], [data-act="verdict"]) .recap-heading {
+  margin-bottom: clamp(14px, 2.8vw, 35px);
+}
+
+.recap-vote-scene {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.26fr) minmax(0, .85fr);
+  align-items: center;
+  gap: clamp(28px, 6vw, 84px);
+  width: min(100%, 1020px);
+  margin-inline: auto;
+}
+
+.recap-vote-scene::before {
+  position: absolute;
+  z-index: -1;
+  inset: -10% -4% -24%;
+  background:
+    radial-gradient(ellipse at 29% 56%, #f5a6404a, transparent 37%),
+    radial-gradient(ellipse at 29% 98%, #ffc6622a, transparent 56%);
+  mask-image: radial-gradient(ellipse at 34% 53%, #000 21%, #000d 48%, transparent 76%);
+  pointer-events: none;
+  content: "";
+}
+
+.recap-vote-focus {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-width: 0;
+  padding: clamp(13px, 2vw, 31px) 0 0;
+}
+
+.recap-stage[data-act="vote"] .recap-vote-focus {
+  animation: recap-lineup .7s .43s var(--recap-ease) backwards;
+}
+
+.recap-stage[data-act="vote"] .recap-heading {
+  animation-delay: .56s;
+}
+
+.recap-vote-focus::before,
+.recap-vote-focus::after {
+  position: absolute;
+  z-index: -2;
+  pointer-events: none;
+  content: "";
+}
+
+.recap-vote-focus::before {
+  inset: -14% 11% 22%;
+  background: linear-gradient(180deg, #ffc56b14, #ffc46c38 69%, transparent);
+  clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
+  mix-blend-mode: screen;
+}
+
+.recap-vote-focus::after {
+  inset: 62% -13% 8%;
+  background: repeating-radial-gradient(ellipse, #dda86a26 0 1px, transparent 2px 20px);
+  mask-image: radial-gradient(ellipse, #000 16%, transparent 68%);
+  transform: perspective(220px) rotateX(47deg);
+}
+
+.recap-jury-urn {
+  position: absolute;
+  z-index: -1;
+  inset: auto auto clamp(32px, 5vw, 56px);
+  width: min(69%, 364px);
+  height: clamp(53px, 9vw, 96px);
+  border: 1px solid #e4a95c58;
+  border-top-color: #efbd7c;
+  border-bottom-color: #b27835a1;
+  clip-path: polygon(4% 0, 96% 0, 100% 20%, 100% 88%, 95% 100%, 5% 100%, 0 88%, 0 20%);
+  background:
+    radial-gradient(ellipse at 50% 0, #9e6d3b99, transparent 68%),
+    repeating-linear-gradient(95deg, #0000 0 10px, #c7863a0c 11px 12px),
+    linear-gradient(105deg, #1a110e 10%, #332118 48%, #100c0b 88%);
+  box-shadow: inset 0 8px 18px #090503a8;
+}
+
+.recap-jury-urn::before {
+  position: absolute;
+  inset: 8% 12% auto;
+  height: 14%;
+  border-radius: 50%;
+  background: #080604;
+  box-shadow: 0 1px #e6b16c, inset 0 3px 4px #000;
+  content: "";
+}
+
+.recap-jury-urn::after {
+  position: absolute;
+  inset: 42% 47% auto;
+  aspect-ratio: 1;
+  border: 1px solid #d5ab6994;
+  background: #7d542a44;
+  transform: rotate(45deg);
+  content: "";
+}
+
+.recap-ballot {
+  position: relative;
+  z-index: 1;
+  width: min(92%, 430px);
+  height: clamp(151px, 22vw, 263px);
+  perspective: 700px;
+}
+
+.recap-ballot-paper {
+  position: absolute;
+  z-index: 3;
+  inset: 3% 3% 22%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(5px, 1.1vw, 12px);
+  padding: 8px 14px;
+  border: 1px solid #ffdc9c;
+  background:
+    repeating-linear-gradient(0deg, #55301618 0 1px, transparent 1px 5px),
+    radial-gradient(ellipse at 55% 40%, #fff1cd 5%, #e8c895 68%, #b98f5b);
+  color: var(--vote-ink);
+  box-shadow: inset 0 0 26px #996c3c6b, 0 7px 26px #100703c4;
+  text-align: center;
+  transform-origin: 50% 100%;
+}
+
+.recap-ballot-paper::before,
+.recap-ballot-paper::after {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid #6f3a264d;
+  pointer-events: none;
+  content: "";
+}
+
+.recap-ballot-paper::after {
+  inset: 11px;
+  border-color: #6f3a2621;
+}
+
+.recap-ballot-paper > span {
+  font: 700 clamp(.62rem, 1vw, .76rem)/1.2 var(--vote-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.recap-ballot-paper > strong {
+  max-width: 100%;
+  font: 700 clamp(1.7rem, 4vw, 3.65rem)/.99 var(--vote-display);
+  letter-spacing: -.06em;
+  overflow-wrap: anywhere;
+}
+
+.recap-ballot-paper > :empty {
+  display: none;
+}
+
+.recap-ballot-envelope {
+  position: absolute;
+  z-index: 2;
+  inset: 38% 12% 9%;
+  border: 1px solid #8e6335;
+  box-shadow: 0 15px 26px #0f0805c9, inset 0 0 20px #3b201157;
+  background: linear-gradient(150deg, #795434, #ba8f55 64%, #81582f);
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+}
+
+.recap-ballot-envelope::before,
+.recap-ballot-envelope::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+}
+
+.recap-ballot-envelope::before {
+  background:
+    linear-gradient(145deg, #ffe2ab3e, transparent 38%),
+    linear-gradient(220deg, #8b5f33, #b8884c 60%, #945e30);
+  clip-path: polygon(0 0, 50% 48%, 100% 0, 100% 100%, 0 100%);
+}
+
+.recap-ballot-envelope::after {
+  z-index: 1;
+  height: 64%;
+  border-top: 1px solid #ebc786a3;
+  background:
+    repeating-linear-gradient(138deg, #925b2b18 0 1px, transparent 2px 4px),
+    linear-gradient(180deg, #d6ad75, #a77743);
+  clip-path: polygon(0 0, 100% 0, 57% 89%, 50% 100%, 43% 89%);
+  transform-origin: 50% 0;
+  backface-visibility: visible;
+}
+
+.recap-ballot-seal {
+  position: absolute;
+  z-index: 3;
+  inset: 46% auto auto 50%;
+  display: grid;
+  place-items: center;
+  width: clamp(26px, 4vw, 47px);
+  aspect-ratio: 1;
+  border: 1px solid #ea8450ae;
+  border-radius: 43% 49% 41% 47%;
+  background: radial-gradient(circle at 27% 24%, #b84d30, #7a291c 53%, #4f1713 88%);
+  box-shadow:
+    inset 0 2px 1px #ffae6c5e, inset 0 0 0 3px #571410b5,
+    1px 4px 5px #3c1b13ae;
+  transform: translate(-50%, -10%) rotate(-12deg);
+}
+
+.recap-ballot-seal svg {
+  width: 78%;
+  color: #ffd890;
+  filter: drop-shadow(0 1px 1px #461306);
+}
+
+.recap-ballot[data-state="sealed"] .recap-ballot-paper {
+  inset: 0 3% auto;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vote-ivory);
+  box-shadow: none;
+  text-shadow: 0 2px 12px #100905;
+}
+
+.recap-ballot[data-state="sealed"] .recap-ballot-paper::before,
+.recap-ballot[data-state="sealed"] .recap-ballot-paper::after {
+  content: none;
+}
+
+.recap-ballot[data-state="sealed"] .recap-ballot-paper > span {
+  color: #ffcc87;
+}
+
+.recap-ballot[data-state="sealed"] .recap-ballot-paper > strong {
+  font-size: clamp(.9rem, 2vw, 1.48rem);
+  letter-spacing: -.035em;
+}
+
+.recap-ballot[data-state="sealed"] .recap-ballot-envelope {
+  animation: recap-envelope-arrival .62s cubic-bezier(.15, .75, .24, 1) both;
+}
+
+.recap-ballot[data-state="open"] .recap-ballot-envelope::after {
+  animation: recap-envelope-flap .42s cubic-bezier(.2, .7, .23, 1) both;
+}
+
+.recap-ballot[data-state="revealed"] .recap-ballot-envelope::after {
+  transform: rotateX(175deg);
+}
+
+.recap-ballot[data-state="open"] .recap-ballot-seal {
+  animation: recap-seal-break .32s ease-in both;
+}
+
+.recap-ballot[data-state="revealed"] .recap-ballot-seal {
+  visibility: hidden;
+}
+
+.recap-ballot[data-state="open"] .recap-ballot-paper {
+  animation: recap-paper-extract .43s cubic-bezier(.18, .77, .23, 1) both;
+}
+
+.recap-ballot[data-state="open"] .recap-ballot-paper > strong {
+  opacity: 0;
+}
+
+.recap-ballot[data-state="revealed"] .recap-ballot-paper > strong {
+  animation: recap-ink-inscribe .31s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.recap-vote-trace {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #ffa93d;
+  stroke-width: 2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px #ffae42);
+  pointer-events: none;
+}
+
+.recap-vote-trace path {
+  --length: .32;
+  stroke-dasharray: var(--length) 1;
+  animation: recap-flight .36s ease-in both;
+}
+
+.recap-vote-trace path:last-child {
+  stroke: #fff8cc;
+  stroke-width: 5;
+  --length: .015;
+}
+
+@keyframes recap-flight {
+  from { opacity: 0; stroke-dashoffset: var(--length); }
+  32% { opacity: 1; }
+  to { stroke-dashoffset: calc(var(--length) - 1); }
+}
+
+.recap-vote-progress {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: clamp(3px, .7vw, 8px);
+  width: min(86%, 358px);
+  margin-top: clamp(28px, 5vw, 55px);
+}
+
+.recap-vote-progress span {
+  height: 8px;
+  background: linear-gradient(135deg, #b57d4652, #89624023);
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+
+.recap-vote-progress span.is-counted {
+  background: linear-gradient(135deg, #fff0ae, #de9a4f 64%);
+  animation: recap-jury-mark .36s ease-out both;
+}
+
+.recap-finalists {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 13px 0;
+  border-block: 1px solid #cc9b5b69;
+  list-style: none;
+}
+
+.recap-finalists::before,
+.recap-finalists::after {
+  position: absolute;
+  inset: -2px auto auto 0;
+  width: 26%;
+  height: 3px;
+  background: linear-gradient(90deg, #f8c779, #c38d51);
+  content: "";
+}
+
+.recap-finalists::after {
+  inset: auto 0 -2px auto;
+}
+
+.recap-finalist {
+  --frame-bevel: 10px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(45px, .31fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(6px, 1.4vw, 17px);
+  min-width: 0;
+  padding: clamp(6px, 1vw, 10px);
+  border-left: 1px solid #ac855465;
+  color: #f9e6c6;
+  text-align: left;
+  transition: filter .35s ease, box-shadow .25s ease, background .25s ease;
+}
+
+.recap-finalist::after {
+  position: absolute;
+  inset: 0;
+  border-block: 1px solid #c4986129;
+  pointer-events: none;
+  content: "";
+}
+
+.recap-stage[data-act="vote"] .recap-finalist::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(110deg, #2b1d17f2, #120e0ef0 67%, #1a1311f2);
+  animation: recap-victory-caption .48s .28s var(--recap-ease) backwards;
+  content: "";
+}
+
+.recap-stage[data-act="vote"] .recap-finalist.is-voted::before {
+  opacity: 0;
+}
+
+.recap-stage[data-act="vote"] .recap-finalist :is(.recap-name, .recap-score) {
+  animation: recap-victory-caption .48s .55s var(--recap-ease) backwards;
+}
+
+.recap-finalist-frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 1px;
+  background: linear-gradient(148deg, #fecc85, #745337 45%, #e0a45f 95%);
+  clip-path: polygon(var(--frame-bevel) 0, 100% 0, 100% calc(100% - var(--frame-bevel)), calc(100% - var(--frame-bevel)) 100%, 0 100%, 0 var(--frame-bevel));
+}
+
+.recap-finalist-frame .recap-portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  object-fit: cover;
+  clip-path: inherit;
+}
+
+.recap-finalist .recap-name {
+  min-width: 0;
+  color: #fff0d4;
+  font: 700 clamp(.86rem, 2vw, 1.42rem)/1.06 var(--vote-display);
+  letter-spacing: -.035em;
+}
+
+.recap-score {
+  min-width: 3rem;
+  color: #ffd18a;
+  font: 700 clamp(.7rem, 1.4vw, 1rem)/1 var(--vote-mono);
+  letter-spacing: .025em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.recap-score-number {
+  display: block;
+  color: #fff1c8;
+  font: 700 clamp(1.45rem, 3.8vw, 2.9rem)/.89 var(--vote-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.06em;
+}
+
+.recap-score span {
+  display: block;
+  margin-top: 4px;
+  font-size: .64em;
+  letter-spacing: .12em;
+}
+
+.recap-finalist.is-voted {
+  border-left-color: #ffe4a3;
+  background: linear-gradient(110deg, #704322fa, #2d1c13f7 67%, #382317f5);
+  box-shadow: -3px 0 #facc82, 0 0 29px #dd91434d;
+}
+
+.recap-finalist.is-voted::after {
+  border-block-color: #ffc47469;
+  background: linear-gradient(110deg, transparent 37%, #ffdf933d 48%, transparent 58%) 0 0 / 300% 100% no-repeat;
+  animation: recap-shine .51s ease-out both;
+}
+
+.recap-finalist.is-voted .recap-score-number {
+  animation: recap-numeral-impact .39s cubic-bezier(.2, .75, .2, 1) both;
+}
+
+.recap-stage[data-tension="high"] .recap-vote-scene::before {
+  background: radial-gradient(ellipse at 29% 56%, #d57f3d54, transparent 39%);
+}
+
+.recap-stage[data-act="verdict"] :is(.recap-heading, .recap-vote-scene) {
+  opacity: 0;
+  animation: recap-vote-out .31s ease-out both;
+}
+
+@keyframes recap-vote-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(.89); }
+}
+
+/* Champion reveal */
+.recap-stage[data-result="winner"] > .recap-heading {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 0;
+  animation: recap-victory-caption .65s .22s backwards;
+}
+
+.recap-stage[data-result="winner"] > .recap-heading :is(.eyebrow, h3) {
+  color: #ffdf9a;
+  font: 700 clamp(.63rem, 1.1vw, .78rem)/1.15 var(--vote-mono);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px #180900;
+}
+
+.recap-stage[data-result="winner"] > .recap-heading .eyebrow {
+  display: none;
+}
+
+.recap-stage[data-result="winner"] .recap-vote-scene {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0;
+  width: min(100%, 1040px);
+}
+
+.recap-stage[data-result="winner"] .recap-vote-scene::before {
+  inset: -40% -16% -34%;
+  background:
+    repeating-conic-gradient(from 6deg at 50% 56%, transparent 0 10deg, #ffdb8954 10.2deg, transparent 10.4deg 15deg),
+    repeating-conic-gradient(at 50% 56%, transparent 0 12deg, #ffe4a13b 14deg, transparent 18deg 30deg),
+    radial-gradient(ellipse at 50% 56%, #ffde8cbd 0, #dd8a4159 29%, transparent 61%);
+  mask-image: radial-gradient(ellipse, #000 11%, transparent 65%);
+  mix-blend-mode: screen;
+  transform-origin: 50% 56%;
+  animation: recap-champion-ignition 1.55s cubic-bezier(.13, .7, .32, 1) both;
+}
+
+.recap-stage[data-result="winner"] .recap-vote-scene::after {
+  position: absolute;
+  z-index: -1;
+  inset: 5% -11% -31%;
+  background: radial-gradient(ellipse at 50% 59%, #ce82484a, transparent 65%),
+    repeating-radial-gradient(ellipse, #e8b26a66 0 1px, transparent 2px 12%);
+  mask-image: radial-gradient(ellipse at bottom, #000 4%, transparent 71%);
+  pointer-events: none;
+  transform: perspective(550px) rotateX(59deg) translateY(17%);
+  content: "";
+}
+
+.recap-stage[data-result="winner"] .recap-vote-focus {
+  display: contents;
+}
+
+.recap-stage[data-result="winner"] :is(.recap-jury-urn, .recap-ballot-envelope, .recap-vote-progress),
+.recap-stage[data-result="winner"] .recap-vote-focus::before,
+.recap-stage[data-result="winner"] .recap-vote-focus::after {
+  display: none;
+}
+
+.recap-stage[data-result="winner"] .recap-ballot {
+  width: 100%;
+  height: auto;
+  margin: 4px 0 clamp(32px, 6dvh, 58px);
+}
+
+.recap-stage[data-result="winner"] .recap-ballot-paper {
+  position: relative;
+  inset: auto;
+  gap: 5px;
+  padding: 6px 0 2px;
+  border: 0;
+  background: none;
+  color: #fff0bd;
+  box-shadow: none;
+}
+
+.recap-stage[data-result="winner"] .recap-ballot-paper::before,
+.recap-stage[data-result="winner"] .recap-ballot-paper::after {
+  content: none;
+}
+
+.recap-stage[data-result="winner"] .recap-ballot-paper > span {
+  order: 1;
+  color: #fff3cc;
+  font-size: clamp(.6rem, 1.12vw, .8rem);
+  letter-spacing: .15em;
+  text-shadow: 0 2px 7px #34200b, 0 0 16px #2b0d07;
+  animation: recap-victory-caption .65s .64s both;
+}
+
+.recap-stage[data-result="winner"] .recap-winner-name {
+  width: 100%;
+  font: 700 min(13.5vw, 14dvh, 124px)/1 var(--recap-serif);
+  letter-spacing: .035em;
+  padding-left: .035em;
+}
+
+.recap-stage[data-result="winner"] .recap-finalists {
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1.43fr) minmax(0, .72fr);
+  align-items: end;
+  gap: 0;
+  width: min(100%, 810px);
+  padding: 0;
+  border: 0;
+}
+
+.recap-stage[data-result="winner"] .recap-finalists::before,
+.recap-stage[data-result="winner"] .recap-finalists::after {
+  inset: auto -6% 0;
+  width: auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e1af6979, #fff1c1, #e1af6979, transparent);
+  box-shadow: 0 0 36px 2px #ffc47d7d;
+  animation: recap-podium-line .98s .2s var(--recap-ease) backwards;
+}
+
+.recap-stage[data-result="winner"] .recap-finalists::after {
+  bottom: -7px;
+  opacity: .5;
+}
+
+.recap-stage[data-result="winner"] .recap-finalist {
+  --frame-bevel: 17px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: clamp(4px, .8vw, 10px);
+  padding: 0 clamp(4px, 1.18vw, 14px) clamp(8px, 1.4vw, 19px);
+  border: 0;
+  background: none;
+  color: #fff3d4;
+  text-align: center;
+  filter: none;
+  box-shadow: none;
+  animation: recap-podium-rise .82s .38s var(--recap-ease) backwards;
+}
+
+.recap-stage[data-result="winner"] .recap-finalist::after {
+  z-index: -1;
+  inset: 38% 3% 0;
+  border: 0;
+  border-bottom: 1px solid #c4925877;
+  clip-path: polygon(16% 0, 84% 0, 97% 20%, 100% 100%, 0 100%, 3% 20%);
+  background:
+    linear-gradient(90deg, #9263394d, transparent 10% 89%, #9263394d),
+    linear-gradient(170deg, #53361fc7, #1b1110ec 63%);
+}
+
+.recap-stage[data-result="winner"] .recap-finalist-frame {
+  width: min(92%, 17dvh, 131px);
+  padding: 2px;
+  background: linear-gradient(140deg, #ffdb9c, #9b6538 41%, #ffda98 68%, #6f3c23);
+  filter: saturate(.78);
+}
+
+.recap-stage[data-result="winner"] .recap-finalist .recap-name {
+  max-width: 100%;
+  font-size: clamp(.7rem, 2vw, 1.27rem);
+  text-shadow: 0 2px 5px #1e0e04;
+  overflow-wrap: anywhere;
+}
+
+.recap-stage[data-result="winner"] .recap-score-number {
+  font-size: clamp(1.4rem, 4vw, 2.6rem);
+}
+
+.recap-stage[data-result="winner"] .recap-finalist.is-winner {
+  z-index: 2;
+  padding-bottom: clamp(13px, 2vw, 26px);
+  animation-delay: .08s;
+}
+
+.recap-stage[data-result="winner"] .recap-finalist.is-winner::after {
+  inset: 31% 1% 0;
+  border-color: #ffe29a;
+  background:
+    linear-gradient(90deg, #f5b8634f, transparent 12% 88%, #f5b8634f),
+    radial-gradient(ellipse at 50% -11%, #c9944fad, #623821a1 48%, #32201ae8 76%);
+}
+
+.recap-stage[data-result="winner"] .recap-finalist.is-winner .recap-finalist-frame {
+  --frame-bevel: clamp(13px, 3vw, 25px);
+  width: min(78%, 27dvh, 212px);
+  padding: clamp(2px, .4vw, 4px);
+  background: linear-gradient(138deg, #fff9d1 0 6%, #eab261 23%, #ffe5a0 45%, #975b26 62%, #ffe9ab 83%, #bc7541 95%);
+  filter: none;
+}
+
+.recap-stage[data-result="winner"] .recap-finalist.is-winner .recap-name {
+  font-size: clamp(.89rem, 2.6vw, 1.64rem);
+}
+
+.recap-stage[data-result="winner"] .recap-finalist.is-winner .recap-score-number {
+  color: #fff3c6;
+  font-size: clamp(2.1rem, 5.3vw, 4.25rem);
+  text-shadow: 0 0 19px #e7aa5863;
+}
+
+.recap-crown {
+  position: absolute;
+  z-index: 3;
+  inset: clamp(-31px, -4vw, -17px) auto auto 50%;
+  display: grid;
+  place-items: center;
+  width: clamp(51px, 9vw, 99px);
+  aspect-ratio: 1.8;
+  transform: translateX(-50%);
+  animation: recap-crown-stamp .68s .3s cubic-bezier(.2, .65, .25, 1) backwards;
+}
+
+.recap-crown svg {
+  width: 60%;
+  filter: drop-shadow(0 1px 5px #ffae4387);
+}
+
+.recap-crown::before {
+  position: absolute;
+  z-index: -1;
+  inset: 7% 0 -3%;
+  background:
+    linear-gradient(40deg, #ffe9ae8c, transparent 25% 80%, #ffe9ae8c),
+    linear-gradient(150deg, #6d3e21, #2b1915 67%);
+  clip-path: polygon(27% 0, 73% 0, 100% 50%, 73% 100%, 27% 100%, 0 50%);
+  content: "";
+}
+
+@keyframes recap-envelope-arrival {
+  0% { opacity: 0; transform: translateY(31px) rotateX(-13deg) rotateZ(-7deg) scale(.81); }
+  58% { opacity: 1; transform: translateY(-4px) rotateX(9deg) rotateZ(2deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes recap-envelope-flap {
+  0% { transform: rotateX(0); }
+  50% { transform: rotateX(110deg); }
+  100% { transform: rotateX(175deg); }
+}
+
+@keyframes recap-seal-break {
+  from { opacity: 1; transform: translate(-50%, -10%) rotate(-12deg); }
+  to { opacity: 0; transform: translate(2px, 28px) scale(.66) rotate(34deg); }
+}
+
+@keyframes recap-paper-extract {
+  0% { opacity: 0; transform: translateY(57%) scale(.72) rotateX(-29deg); clip-path: inset(0 0 90%); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: none; clip-path: inset(0); }
+}
+
+@keyframes recap-ink-inscribe {
+  from { opacity: 0; filter: blur(7px); clip-path: inset(0 93% 0 0); transform: translateY(6px); }
+  to { opacity: 1; filter: none; clip-path: inset(0); transform: none; }
+}
+
+@keyframes recap-jury-mark {
+  0% { opacity: .38; transform: scaleX(.24); }
+  57% { opacity: 1; transform: scale(1.11, 1.25); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes recap-numeral-impact {
+  0% { opacity: .5; transform: translateY(-10px) scale(.76); }
+  65% { opacity: 1; transform: translateY(2px) scale(1.15); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes recap-champion-ignition {
+  0% { opacity: 0; transform: scale(.41) rotate(-9deg); }
+  21% { opacity: 1; }
+  100% { opacity: .84; transform: scale(1.08); }
+}
+
+@keyframes recap-podium-line {
+  from { transform: scaleX(0); }
+  to { transform: none; }
+}
+
+@keyframes recap-podium-rise {
+  from { opacity: 0; transform: translateY(32%) scale(.8); }
+  65% { opacity: 1; transform: translateY(-2%) scale(1.03); }
+  to { transform: none; }
+}
+
+@keyframes recap-victory-caption {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes recap-crown-stamp {
+  0% { opacity: 0; transform: translate(-50%, -41px) rotate(-14deg) scale(1.25); }
+  64% { opacity: 1; transform: translate(-50%, 3px) rotate(3deg) scale(.94); }
+  100% { opacity: 1; transform: translateX(-50%); }
+}
+
+@media (max-width: 740px) {
+  .recap-vote-scene {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(12px, 3vw, 25px);
+    width: min(100%, 550px);
+  }
+
+  .recap-vote-scene::before {
+    background: radial-gradient(ellipse at 50% 36%, #ecaa5635, transparent 51%);
+  }
+
+  .recap-stage[data-tension="high"] .recap-vote-scene::before {
+    background: radial-gradient(ellipse at 50% 37%, #c7733447, transparent 39%);
+  }
+
+  .recap-vote-focus {
+    padding-top: 4px;
+  }
+
+  .recap-ballot {
+    width: min(96%, 330px);
+    height: clamp(144px, 32vw, 219px);
+  }
+
+  .recap-vote-progress {
+    margin-top: 22px;
+  }
+
+  .recap-jury-urn {
+    inset-block-end: 23px;
+    width: min(63%, 265px);
+  }
+
+  .recap-finalists {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(4px, 1.5vw, 10px);
+    padding-block: 8px;
+  }
+
+  .recap-finalist {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 5px;
+    padding: 5px 5px 8px;
+    text-align: center;
+  }
+
+  .recap-finalist-frame {
+    width: min(84%, 80px);
+  }
+
+  .recap-finalist .recap-name {
+    font-size: clamp(.65rem, 2.7vw, .95rem);
+    overflow-wrap: anywhere;
+  }
+
+  .recap-stage[data-result="winner"] .recap-vote-scene {
+    width: min(100%, 580px);
+  }
+
+  .recap-stage[data-result="winner"] .recap-finalist.is-winner .recap-finalist-frame {
+    width: min(88%, 171px);
+  }
+
+  .recap-stage[data-result="winner"] .recap-ballot {
+    margin-bottom: clamp(27px, 8vw, 42px);
+  }
+}
+
+@media (max-height: 650px) and (orientation: landscape) {
+  .recap-stage[data-result="winner"] .recap-finalist,
+  .recap-stage[data-result="winner"] .recap-finalist.is-winner {
+    gap: 5px;
+    padding-bottom: 10px;
+  }
+
+  .recap-stage[data-result="winner"] .recap-finalist.is-winner .recap-score-number {
+    font-size: 7dvh;
+  }
+
+  .recap-stage[data-result="winner"] .recap-ballot {
+    margin-bottom: 5dvh;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .recap-stage:is([data-act="vote"], [data-act="verdict"], [data-result="winner"]) {
+    padding-block: 8px 10px;
+  }
+
+  .recap-stage:is([data-act="vote"], [data-act="verdict"]) .recap-heading {
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+
+  .recap-stage:is([data-act="vote"], [data-act="verdict"]) .recap-heading h3 {
+    font-size: clamp(1.35rem, 3.8vw, 2.4rem);
+  }
+
+  .recap-vote-scene {
+    grid-template-columns: minmax(0, 1.24fr) minmax(0, .9fr);
+    gap: clamp(12px, 5vw, 46px);
+    width: min(100%, 810px);
+  }
+
+  .recap-vote-focus {
+    padding-top: 2px;
+  }
+
+  .recap-ballot {
+    width: min(94%, 296px);
+    height: clamp(90px, 34dvh, 154px);
+  }
+
+  .recap-ballot-paper {
+    gap: 4px;
+    padding-block: 4px;
+  }
+
+  .recap-ballot-paper > strong {
+    font-size: clamp(1.18rem, 4vw, 2.35rem);
+  }
+
+  .recap-ballot[data-state="sealed"] .recap-ballot-paper > strong {
+    font-size: .96rem;
+  }
+
+  .recap-jury-urn {
+    inset-block-end: 17px;
+    height: 45px;
+  }
+
+  .recap-vote-progress {
+    margin-top: 17px;
+  }
+
+  .recap-finalists {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding-block: 5px;
+  }
+
+  .recap-finalist {
+    grid-template-columns: minmax(33px, .24fr) minmax(0, 1fr) auto;
+    justify-items: start;
+    gap: 8px;
+    padding: 4px 7px;
+    text-align: left;
+  }
+
+  .recap-finalist-frame {
+    width: min(100%, 46px);
+  }
+
+  .recap-finalist .recap-name {
+    font-size: clamp(.72rem, 2vw, 1.1rem);
+  }
+
+  .recap-score-number {
+    font-size: 1.32rem;
+  }
+
+  .recap-stage[data-result="winner"] .recap-ballot {
+    margin: 0 0 19px;
+  }
+
+  .recap-stage[data-result="winner"] .recap-winner-name {
+    font-size: 11dvh;
+  }
+
+  .recap-stage[data-result="winner"] .recap-ballot-paper {
+    gap: 4px;
+    padding: 2px 0;
+  }
+
+  .recap-stage[data-result="winner"] .recap-finalists {
+    width: min(100%, 490px);
+  }
+
+  .recap-stage[data-result="winner"] .recap-finalist,
+  .recap-stage[data-result="winner"] .recap-finalist.is-winner {
+    gap: 4px;
+    padding-bottom: 8px;
+  }
+
+  .recap-stage[data-result="winner"] .recap-finalist-frame {
+    width: min(83%, clamp(46px, 19dvh, 77px));
+  }
+
+  .recap-stage[data-result="winner"] .recap-finalist.is-winner .recap-finalist-frame {
+    width: min(80%, 22dvh, 109px);
+  }
+
+  .recap-stage[data-result="winner"] .recap-finalist.is-winner .recap-name {
+    font-size: 1rem;
+  }
+
+  .recap-stage[data-result="winner"] .recap-score-number,
+  .recap-stage[data-result="winner"] .recap-finalist.is-winner .recap-score-number {
+    font-size: 1.53rem;
+  }
+
+  .recap-crown {
+    inset-block-start: -16px;
+    width: 49px;
+  }
+}
+
+@media (max-height: 400px) and (orientation: landscape) {
+  .recap-stage[data-result="winner"] .recap-finalist .recap-name {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .recap-stage[data-result="winner"] .recap-score {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 5px;
+  }
+  .recap-stage[data-result="winner"] .recap-score-number,
+  .recap-stage[data-result="winner"] .recap-finalist.is-winner .recap-score-number {
+    font-size: 1.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recap-vote-trace {
+    display: none;
+  }
+
+  .recap-ballot[data-state="open"] .recap-ballot-envelope::after {
+    transform: rotateX(175deg);
+  }
+
+  .recap-ballot[data-state="open"] .recap-ballot-seal {
+    opacity: 0;
+  }
+}

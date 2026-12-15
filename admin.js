@@ -1,8 +1,8 @@
-import { tiers, finalVoteTiers, finalVoteTitle, isFinalVote, el, renderEpisode, rankedPeople } from "./episode-view.js?v=9dd54c4ffb21a86f";
-import { players, findPlayer, freshRanking, playerIdentity, playerDisplayName, eliminationLabel } from "./roster.js?v=9dd54c4ffb21a86f";
-import { imageUrl } from "./episode-gallery.js?v=9dd54c4ffb21a86f";
-import { playSound } from "./site-audio.js?v=9dd54c4ffb21a86f";
-import { finaleJuryCandidates } from "./finale-scene.js?v=9dd54c4ffb21a86f";
+import { tiers, finalVoteTiers, finalVoteTitle, isFinalVote, el, renderEpisode, rankedPeople } from "./episode-view.js?v=401b3dc9462429db";
+import { players, findPlayer, freshRanking, playerIdentity, playerDisplayName, eliminationLabel } from "./roster.js?v=401b3dc9462429db";
+import { imageUrl } from "./episode-gallery.js?v=401b3dc9462429db";
+import { playSound } from "./site-audio.js?v=401b3dc9462429db";
+import { finaleJuryCandidates } from "./finale-scene.js?v=401b3dc9462429db";
 const $ = (selector) => document.querySelector(selector);
 let csrf = "",
   records = [],
@@ -745,7 +745,8 @@ $("#episode-images").addEventListener("change", (event) =>
 $("#publish-button").addEventListener("click", () => save("publish"));
 $("#unpublish-button").addEventListener("click", () => save("unpublish"));
 $("#preview-button").addEventListener("click", () => {
-  renderEpisode($("#preview-content"), current.draft);
+  const episodeHistory = records.filter(({ id }) => id !== current.id).map(({ draft }) => draft);
+  renderEpisode($("#preview-content"), current.draft, { episodeHistory });
   $("#preview").hidden = false;
   $("#preview").scrollIntoView({
     behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
